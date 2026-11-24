@@ -1,5 +1,4 @@
-import type { ConversationItem, MessageItem, ReactionItem } from "../types/chat.types.js";
-import { initialConversations } from "../data/mockChat.js";
+import type { ChatUserOption, ConversationItem, MessageItem, ReactionItem } from "../types/chat.types.js";
 
 export interface ChatState {
     currentUserId: number;
@@ -14,6 +13,8 @@ export interface ChatState {
     showNewChatModal: boolean;
     newChatName: string;
     isNewGroup: boolean;
+    availableUsers: ChatUserOption[];
+    selectedMemberIds: number[];
 
     // Danh sách & phòng chat hiện tại
     conversations: ConversationItem[];
@@ -31,12 +32,15 @@ export type ChatAction =
           };
       }
     | { type: "SET_CONNECTED"; payload: boolean }
+    | { type: "SET_CONVERSATIONS"; payload: ConversationItem[] }
     | { type: "SET_TYPING_USER"; payload: string | null }
     | { type: "SET_SEARCH_TERM"; payload: string }
     | { type: "SET_MOBILE_SIDEBAR"; payload: boolean | ((prev: boolean) => boolean) }
     | { type: "SET_SHOW_NEW_CHAT_MODAL"; payload: boolean }
     | { type: "SET_NEW_CHAT_NAME"; payload: string }
     | { type: "SET_IS_NEW_GROUP"; payload: boolean }
+    | { type: "SET_AVAILABLE_USERS"; payload: ChatUserOption[] }
+    | { type: "SET_SELECTED_MEMBER_IDS"; payload: number[] }
     | { type: "SET_INPUT_MESSAGE"; payload: string }
     | { type: "APPEND_INPUT_MESSAGE"; payload: string }
     | { type: "SELECT_CONVERSATION"; payload: number }
@@ -62,6 +66,20 @@ export type ChatAction =
               messages: MessageItem[];
           };
       }
+    | {
+          type: "SET_PINNED_MESSAGES";
+          payload: {
+              conversationId: number;
+              messages: MessageItem[];
+          };
+      }
+    | {
+          type: "SET_MESSAGE_PINNED";
+          payload: {
+              conversationId: number;
+              message: MessageItem;
+          };
+      }
     | { type: "CREATE_CONVERSATION"; payload: ConversationItem }
     | {
           type: "ADD_FALLBACK_MESSAGE";
@@ -72,7 +90,7 @@ export type ChatAction =
       };
 
 export const initialChatState: ChatState = {
-    currentUserId: 1,
+    currentUserId: 0,
     userEmail: "user@example.com",
     isVerified: false,
     isConnected: false,
@@ -83,9 +101,11 @@ export const initialChatState: ChatState = {
     showNewChatModal: false,
     newChatName: "",
     isNewGroup: false,
+    availableUsers: [],
+    selectedMemberIds: [],
 
-    conversations: initialConversations,
-    activeConversationId: 1,
+    conversations: [],
+    activeConversationId: 0,
     inputMessage: ""
 };
 
@@ -103,6 +123,13 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
             return {
                 ...state,
                 isConnected: action.payload
+            };
+
+        case "SET_CONVERSATIONS":
+            return {
+                ...state,
+                conversations: action.payload,
+                activeConversationId: action.payload[0]?.id ?? 0
             };
 
         case "SET_TYPING_USER":
@@ -144,6 +171,18 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
             return {
                 ...state,
                 isNewGroup: action.payload
+            };
+
+        case "SET_AVAILABLE_USERS":
+            return {
+                ...state,
+                availableUsers: action.payload
+            };
+
+        case "SET_SELECTED_MEMBER_IDS":
+            return {
+                ...state,
+                selectedMemberIds: action.payload
             };
 
         case "SET_INPUT_MESSAGE":
@@ -220,6 +259,35 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
             };
         }
 
+        case "SET_PINNED_MESSAGES": {
+            const { conversationId, messages } = action.payload;
+            return {
+                ...state,
+                conversations: state.conversations.map(conv =>
+                    conv.id === conversationId
+                        ? { ...conv, pinnedMessages: messages }
+                        : conv
+                )
+            };
+        }
+
+        case "SET_MESSAGE_PINNED": {
+            const { conversationId, message } = action.payload;
+            return {
+                ...state,
+                conversations: state.conversations.map(conv => {
+                    if (conv.id !== conversationId) return conv;
+                    const messages = conv.messages.map(existing =>
+                        existing.id === message.id ? message : existing
+                    );
+                    const pinnedMessages = (conv.pinnedMessages ?? [])
+                        .filter(existing => existing.id !== message.id);
+                    if (message.isPinned) pinnedMessages.push(message);
+                    return { ...conv, messages, pinnedMessages };
+                })
+            };
+        }
+
         case "CREATE_CONVERSATION":
             return {
                 ...state,
@@ -227,6 +295,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
                 activeConversationId: action.payload.id,
                 newChatName: "",
                 isNewGroup: false,
+                selectedMemberIds: [],
                 showNewChatModal: false,
                 isMobileSidebarOpen: false,
                 typingUser: null

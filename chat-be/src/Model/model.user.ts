@@ -6,6 +6,19 @@ export async function searchUser(email: string) {
     });
 }
 
+export async function getAvailableUsers(excludeUserId: number) {
+    return prisma.usetime.findMany({
+        where: { id: { not: excludeUserId } },
+        select: {
+            id: true,
+            email: true,
+            name: true,
+            avatar: true
+        },
+        orderBy: { email: "asc" }
+    });
+}
+
 export async function addUser(email: string, usePassword: string) {
     return prisma.usetime.create({
         data: { email, usePassword }

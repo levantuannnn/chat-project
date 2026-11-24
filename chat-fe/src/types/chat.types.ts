@@ -16,6 +16,7 @@ export interface MessageItem {
     text: string;
     isMe: boolean;
     time: string;
+    isPinned?: boolean;
     reactions?: ReactionItem[];
 }
 
@@ -26,11 +27,18 @@ export interface ConversationItem {
     lastMessage: string;
     unreadCount?: number;
     messages: MessageItem[];
+    pinnedMessages?: MessageItem[];
 }
 
 export interface UserProfile {
     userId: number;
     email: string;
     isVerified: boolean;
+}
+
+export interface ChatUserOption {
+    id: number;
+    email: string;
+    name: string | null;
 }
 

@@ -9,7 +9,7 @@ function ProtectedHome() {
     useEffect(() => {
         async function checkToken() {
             try {
-                const res = await fetch("/auth/check", {
+                const res = await fetch("/auth/checks", {
                     method: "GET",
                     credentials: "same-origin"
                 });
@@ -35,7 +35,7 @@ export default function Router() {
     const [check, setCheck] = useState(false);
     async function checkToken() {
         try {
-            const res = await fetch("/auth/check", {
+            const res = await fetch("/auth/checks", {
                 method: "GET",
                 credentials: "same-origin"
             });

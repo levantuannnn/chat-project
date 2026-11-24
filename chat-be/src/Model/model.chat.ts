@@ -59,34 +59,26 @@ export async function getUserConversations(userId: number) {
 
 /**
  * Hàm lưu tin nhắn mới vào cơ sở dữ liệu
- * - Tự động kiểm tra và đảm bảo phòng chat tồn tại (tránh lỗi khóa ngoại)
+ * - Yêu cầu phòng chat đã được tạo trước đó để dùng ID hợp lệ từ database
  * - Lưu nội dung tin nhắn, senderId, conversationId
  * - Tự động cập nhật updatedAt của cuộc trò chuyện để đẩy lên đầu danh sách
  * - Trả về tin nhắn kèm thông tin người gửi (sender) và các reactions
  */
 export async function saveMessage(conversationId: number, senderId: number, content: string) {
     return prisma.$transaction(async (tx) => {
-        // 1. Đảm bảo cuộc trò chuyện tồn tại để tránh lỗi Foreign Key
+        if (!Number.isInteger(conversationId) || conversationId <= 0 || conversationId > 2147483647) {
+            throw new Error("conversationId không hợp lệ");
+        }
+
         const conversationExists = await tx.conversation.findUnique({
             where: { id: conversationId }
         });
 
         if (!conversationExists) {
-            await tx.conversation.create({
-                data: {
-                    id: conversationId,
-                    name: `Phòng Chat #${conversationId}`,
-                    isGroup: true,
-                    members: {
-                        create: {
-                            userId: senderId
-                        }
-                    }
-                }
-            });
+            throw new Error(`Không tìm thấy cuộc trò chuyện với ID ${conversationId}`);
         }
 
-        // 2. Lưu tin nhắn vào bảng Message
+        // Lưu tin nhắn vào bảng Message
         const message = await tx.message.create({
             data: {
                 conversationId,
@@ -117,7 +109,7 @@ export async function saveMessage(conversationId: number, senderId: number, cont
             }
         });
 
-        // 3. Cập nhật updatedAt của cuộc trò chuyện để đẩy lên đầu
+        // Cập nhật updatedAt của cuộc trò chuyện để đẩy lên đầu
         await tx.conversation.update({
             where: { id: conversationId },
             data: { updatedAt: new Date() }
@@ -191,6 +183,102 @@ export async function getMessages(conversationId: number, take = 50) {
                 }
             }
         }
+    });
+}
+
+//phan ghim tin nhan
+
+export async function getPinnedMessages(conversationId: number, userId: number) {
+    const conversation = await prisma.conversation.findFirst({
+        where: {
+            id: conversationId,
+            members: { some: { userId } }
+        },
+        select: { id: true }
+    });
+
+    if (!conversation) {
+        return null;
+    }
+
+    return prisma.message.findMany({
+        where: { conversationId, isPinned: true },
+        orderBy: { createdAt: "desc" },
+        include: {
+            sender: {
+                select: {
+                    id: true,
+                    email: true,
+                    name: true,
+                    avatar: true
+                }
+            },
+            reactions: {
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                            avatar: true
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+export async function setMessagePinned(
+    conversationId: number,
+    messageId: number,
+    userId: number,
+    isPinned: boolean
+) {
+    return prisma.$transaction(async (tx) => {
+        const message = await tx.message.findFirst({
+            where: {
+                id: messageId,
+                conversationId,
+                conversation: {
+                    is: {
+                        members: { some: { userId } }
+                    }
+                }
+            },
+            select: { id: true }
+        });
+
+        if (!message) {
+            return null;
+        }
+
+        return tx.message.update({
+            where: { id: message.id },
+            data: { isPinned },
+            include: {
+                sender: {
+                    select: {
+                        id: true,
+                        email: true,
+                        name: true,
+                        avatar: true
+                    }
+                },
+                reactions: {
+                    include: {
+                        user: {
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                avatar: true
+                            }
+                        }
+                    }
+                }
+            }
+        });
     });
 }
 

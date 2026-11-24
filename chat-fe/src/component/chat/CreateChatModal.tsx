@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import type { ChatUserOption } from "../../types/chat.types.js";
 
 interface CreateChatModalProps {
     isOpen: boolean;
@@ -7,6 +8,9 @@ interface CreateChatModalProps {
     onNameChange: (val: string) => void;
     isNewGroup: boolean;
     onGroupChange: (val: boolean) => void;
+    users: ChatUserOption[];
+    selectedMemberIds: number[];
+    onToggleMember: (userId: number) => void;
     onSubmit: (e: FormEvent) => void;
 }
 
@@ -17,6 +21,9 @@ export default function CreateChatModal({
     onNameChange,
     isNewGroup,
     onGroupChange,
+    users,
+    selectedMemberIds,
+    onToggleMember,
     onSubmit
 }: CreateChatModalProps) {
     if (!isOpen) return null;
@@ -38,20 +45,6 @@ export default function CreateChatModal({
                 </div>
 
                 <form onSubmit={onSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-600 mb-1.5">
-                            Tên cuộc trò chuyện / Người nhận
-                        </label>
-                        <input
-                            type="text"
-                            value={newChatName}
-                            onChange={(e) => onNameChange(e.target.value)}
-                            placeholder="Ví dụ: Team Backend, Bạn A..."
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-indigo-500 focus:outline-none"
-                            required
-                        />
-                    </div>
-
                     <div className="flex items-center gap-2">
                         <input
                             type="checkbox"
@@ -65,9 +58,66 @@ export default function CreateChatModal({
                         </label>
                     </div>
 
+                    {isNewGroup && (
+                        <div>
+                            <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                                Tên nhóm
+                            </label>
+                            <input
+                                type="text"
+                                value={newChatName}
+                                onChange={(e) => onNameChange(e.target.value)}
+                                placeholder="Ví dụ: Team Backend"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-indigo-500 focus:outline-none"
+                                required
+                            />
+                        </div>
+                    )}
+
+                    <fieldset>
+                        <legend className="block text-xs font-semibold text-gray-600 mb-1.5">
+                            {isNewGroup ? "Chọn thành viên nhóm" : "Chọn người để trò chuyện"}
+                        </legend>
+                        <div className="max-h-48 overflow-y-auto rounded-xl border border-gray-200 p-2 space-y-1">
+                            {users.length === 0 ? (
+                                <p className="px-2 py-3 text-xs text-gray-500">
+                                    Chưa có tài khoản nào khác để chọn.
+                                </p>
+                            ) : users.map((user) => (
+                                <label
+                                    key={user.id}
+                                    className="flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-slate-50 cursor-pointer"
+                                >
+                                    <input
+                                        type={isNewGroup ? "checkbox" : "radio"}
+                                        name="chat-member"
+                                        checked={selectedMemberIds.includes(user.id)}
+                                        onChange={() => onToggleMember(user.id)}
+                                        className="accent-indigo-600"
+                                    />
+                                    <span className="min-w-0">
+                                        <span className="block truncate text-sm text-gray-800">
+                                            {user.name || user.email}
+                                        </span>
+                                        {user.name && (
+                                            <span className="block truncate text-xs text-gray-500">
+                                                {user.email}
+                                            </span>
+                                        )}
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+
                     <button
                         type="submit"
-                        className="w-full py-2.5 rounded-xl text-white font-semibold text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-md shadow-indigo-500/20 active:scale-[0.99] transition-all cursor-pointer"
+                        disabled={
+                            users.length === 0 ||
+                            selectedMemberIds.length === 0 ||
+                            (isNewGroup && !newChatName.trim())
+                        }
+                        className="w-full py-2.5 rounded-xl text-white font-semibold text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-md shadow-indigo-500/20 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Bắt đầu trò chuyện
                     </button>

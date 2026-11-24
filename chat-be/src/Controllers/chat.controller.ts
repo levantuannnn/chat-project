@@ -3,9 +3,12 @@ import {
     createConversation as createConvModel,
     getUserConversations as getUserConvsModel,
     getMessages as getMessagesModel,
+    getPinnedMessages as getPinnedMessagesModel,
     loadMesage as loadMesageModel,
-    saveMessage as saveMessageModel
+    saveMessage as saveMessageModel,
+    setMessagePinned as setMessagePinnedModel
 } from "../model/model.chat.js";
+import { getAvailableUsers as getAvailableUsersModel } from "../model/model.user.js";
 
 export async function getConversations(req: Request, res: Response, next: NextFunction) {
     try {
@@ -50,6 +53,85 @@ export async function getConversationMessages(req: Request, res: Response, next:
         next(error);
     }
 }
+//ghim tin nhan
+
+function getAuthenticatedUserId(req: Request): number | undefined {
+    const user = req.user;
+    if (typeof user !== "object" || user === null || typeof user.userId !== "number") {
+        return undefined;
+    }
+    return user.userId;
+}
+
+function isPositiveUserId(value: unknown): value is number {
+    return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+}
+
+export async function getAvailableUsers(req: Request, res: Response, next: NextFunction) {
+    const userId = getAuthenticatedUserId(req);
+    if (!userId) {
+        return res.status(401).json({ success: false, message: "Không xác định được người dùng" });
+    }
+
+    try {
+        const users = await getAvailableUsersModel(userId);
+        return res.status(200).json({ success: true, data: users });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function getPinnedMessages(req: Request, res: Response, next: NextFunction) {
+    const conversationId = Number(req.params.id);
+    const userId = getAuthenticatedUserId(req);
+    if (!Number.isSafeInteger(conversationId) || conversationId <= 0) {
+        return res.status(400).json({ success: false, message: "conversationId không hợp lệ" });
+    }
+    if (!userId) {
+        return res.status(401).json({ success: false, message: "Không xác định được người dùng" });
+    }
+
+    try {
+        const messages = await getPinnedMessagesModel(conversationId, userId);
+        if (!messages) {
+            return res.status(404).json({ success: false, message: "Không tìm thấy cuộc trò chuyện" });
+        }
+        return res.status(200).json({ success: true, data: messages });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function setMessagePinned(req: Request, res: Response, next: NextFunction) {
+    const conversationId = Number(req.params.conversationId);
+    const messageId = Number(req.params.messageId);
+    const userId = getAuthenticatedUserId(req);
+    const { isPinned } = req.body as { isPinned?: unknown };
+
+    if (
+        !Number.isSafeInteger(conversationId) || conversationId <= 0 ||
+        !Number.isSafeInteger(messageId) || messageId <= 0
+    ) {
+        return res.status(400).json({ success: false, message: "ID cuộc trò chuyện hoặc tin nhắn không hợp lệ" });
+    }
+    if (typeof isPinned !== "boolean") {
+        return res.status(400).json({ success: false, message: "isPinned phải là true hoặc false" });
+    }
+    if (!userId) {
+        return res.status(401).json({ success: false, message: "Không xác định được người dùng" });
+    }
+
+    try {
+        const message = await setMessagePinnedModel(conversationId, messageId, userId, isPinned);
+        if (!message) {
+            return res.status(404).json({ success: false, message: "Không tìm thấy tin nhắn trong cuộc trò chuyện này" });
+        }
+        return res.status(200).json({ success: true, data: message });
+    } catch (error) {
+        next(error);
+    }
+}
+
 export async function addMessage(req: Request, res: Response, next: NextFunction) {
     const { conversationId, senderId, content } = req.body;
     try {
@@ -64,12 +146,46 @@ export async function addMessage(req: Request, res: Response, next: NextFunction
 }
 export async function createConversation(req: Request, res: Response, next: NextFunction) {
     try {
-        const { memberIds, isGroup, name } = req.body;
-        if (!Array.isArray(memberIds) || memberIds.length === 0) {
+        const userId = getAuthenticatedUserId(req);
+        if (!userId) {
+            return res.status(401).json({ success: false, message: "Không xác định được người dùng" });
+        }
+
+        const { memberIds, isGroup, name } = req.body as {
+            memberIds?: unknown;
+            isGroup?: unknown;
+            name?: unknown;
+        };
+        const validMemberIds = Array.isArray(memberIds)
+            ? memberIds.filter(isPositiveUserId)
+            : [];
+        if (typeof isGroup !== "boolean") {
+            return res.status(400).json({ success: false, message: "isGroup phải là true hoặc false" });
+        }
+        if (
+            !Array.isArray(memberIds) ||
+            memberIds.length === 0 ||
+            validMemberIds.length !== memberIds.length
+        ) {
             return res.status(400).json({ success: false, message: "Danh sách thành viên không hợp lệ" });
         }
 
-        const conversation = await createConvModel(memberIds, Boolean(isGroup), name);
+        const conversationMembers = Array.from(new Set([...validMemberIds, userId]));
+        const isGroupChat = isGroup;
+        if ((!isGroupChat && conversationMembers.length !== 2) || (isGroupChat && conversationMembers.length < 2)) {
+            return res.status(400).json({
+                success: false,
+                message: isGroupChat
+                    ? "Nhóm chat cần có ít nhất một thành viên khác"
+                    : "Cuộc trò chuyện riêng cần chọn đúng một thành viên"
+            });
+        }
+
+        const conversation = await createConvModel(
+            conversationMembers,
+            isGroupChat,
+            typeof name === "string" ? name.trim() || undefined : undefined
+        );
         return res.status(201).json({ success: true, data: conversation });
     } catch (error) {
         next(error);

@@ -19,6 +19,8 @@ export default function Home() {
         isConnected,
         isMobileSidebarOpen,
         conversations,
+        availableUsers,
+        selectedMemberIds,
         searchTerm,
         typingUser,
         inputMessage,
@@ -36,7 +38,9 @@ export default function Home() {
         handleInputChange,
         handleSendMessage,
         handleCreateConversation,
+        handleToggleMember,
         handleReactMessage,
+        handleTogglePinMessage,
         handleInsertEmoji,
         handleLogout
     } = actions;
@@ -70,12 +74,14 @@ export default function Home() {
                 <div className="flex-1 flex flex-col bg-slate-50/50 min-w-0 min-h-0 h-full overflow-hidden">
                     <ChatMessageList
                         messages={activeConversation.messages}
+                        pinnedMessages={activeConversation.pinnedMessages ?? []}
                         activeConversationName={activeConversation.name}
                         isGroup={activeConversation.isGroup}
                         typingUser={typingUser}
                         messagesEndRef={messagesEndRef}
                         currentUserId={currentUserId}
                         onReactMessage={handleReactMessage}
+                        onTogglePinMessage={handleTogglePinMessage}
                     />
 
                     <ChatInput
@@ -96,6 +102,9 @@ export default function Home() {
                 onNameChange={setNewChatName}
                 isNewGroup={isNewGroup}
                 onGroupChange={setIsNewGroup}
+                users={availableUsers}
+                selectedMemberIds={selectedMemberIds}
+                onToggleMember={handleToggleMember}
                 onSubmit={handleCreateConversation}
             />
         </div>

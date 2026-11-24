@@ -12,7 +12,7 @@ export async function authFetch(
         return response;
     }
 
-    const refreshResponse = await fetch("/auth/token", {
+    const refreshResponse = await fetch("/auth/tokens", {
         method: "POST",
         credentials: "same-origin"
     });

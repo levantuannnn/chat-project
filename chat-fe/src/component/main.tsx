@@ -30,7 +30,7 @@ export default function Main() {
         dispatchAuth({ type: "SET_SUBMITTING", value: true });
         try {
             const response = await fetch(
-                auth.isRegistering ? "/auth/register" : "/auth/login",
+                auth.isRegistering ? "/auth/registers" : "/auth/logins",
                 {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -48,7 +48,7 @@ export default function Main() {
                 return;
             }
 
-            const profileResponse = await authFetch("/auth/me");
+            const profileResponse = await authFetch("/auth/mes");
             const profile = await readJsonResponse<CurrentUserResponse>(profileResponse);
             if (!profileResponse.ok) throw new Error(profile.message ?? "Access token không hợp lệ.");
 
@@ -74,7 +74,7 @@ export default function Main() {
         dispatchOtp({ type: "SET_SENDING", value: true });
         dispatchOtp({ type: "CLEAR_STATUS" });
         try {
-            const res = await fetch("/auth/send-otp", {
+            const res = await fetch("/auth/send-otps", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email: mailToSend }),
@@ -98,7 +98,7 @@ export default function Main() {
         dispatchOtp({ type: "SET_VERIFYING", value: true });
         dispatchOtp({ type: "CLEAR_STATUS" });
         try {
-            const res = await fetch("/auth/verify-otp", {
+            const res = await fetch("/auth/verify-otps", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email: otp.otpEmail, otp: otp.otpCode }),

@@ -73,6 +73,8 @@ model ConversationMember {
 model Message {
   id             Int          @id @default(autoincrement())
   content        String       @db.Text
+  // ghim tin nhan
+  isPinned       Boolean      @default(false)
   senderId       Int
   conversationId Int
   createdAt      DateTime     @default(now()) @db.DateTime(3)
