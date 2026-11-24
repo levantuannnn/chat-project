@@ -28,6 +28,7 @@ export interface ConversationItem {
     unreadCount?: number;
     messages: MessageItem[];
     pinnedMessages?: MessageItem[];
+    memberIds?: number[];
 }
 
 export interface UserProfile {

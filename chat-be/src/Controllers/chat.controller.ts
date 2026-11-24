@@ -1,6 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import {
     createConversation as createConvModel,
+    //them nguoi dung
+    addConversationMembers as addConversationMembersModel,
     getUserConversations as getUserConvsModel,
     getMessages as getMessagesModel,
     getPinnedMessages as getPinnedMessagesModel,
@@ -76,6 +78,47 @@ export async function getAvailableUsers(req: Request, res: Response, next: NextF
     try {
         const users = await getAvailableUsersModel(userId);
         return res.status(200).json({ success: true, data: users });
+    } catch (error) {
+        next(error);
+    }
+}
+//ham them nguoi dung
+
+export async function addConversationMembers(req: Request, res: Response, next: NextFunction) {
+    const conversationId = Number(req.params.id);
+    const requesterUserId = getAuthenticatedUserId(req);
+    const { memberIds } = req.body as { memberIds?: unknown };
+    const validMemberIds = Array.isArray(memberIds)
+        ? memberIds.filter(isPositiveUserId)
+        : [];
+
+    if (!Number.isSafeInteger(conversationId) || conversationId <= 0) {
+        return res.status(400).json({ success: false, message: "conversationId không hợp lệ" });
+    }
+    if (!requesterUserId) {
+        return res.status(401).json({ success: false, message: "Không xác định được người dùng" });
+    }
+    if (
+        !Array.isArray(memberIds) ||
+        memberIds.length === 0 ||
+        validMemberIds.length !== memberIds.length
+    ) {
+        return res.status(400).json({ success: false, message: "Danh sách thành viên không hợp lệ" });
+    }
+
+    try {
+        const result = await addConversationMembersModel(
+            conversationId,
+            requesterUserId,
+            validMemberIds
+        );
+        if (result.status === "not-found") {
+            return res.status(404).json({
+                success: false,
+                message: "Không tìm thấy phòng chat hoặc bạn không phải thành viên"
+            });
+        }
+        return res.status(200).json({ success: true, data: result.conversation });
     } catch (error) {
         next(error);
     }

@@ -6534,6 +6534,7 @@ export namespace Prisma {
   export type MessageMinAggregateOutputType = {
     id: number | null
     content: string | null
+    isPinned: boolean | null
     senderId: number | null
     conversationId: number | null
     createdAt: Date | null
@@ -6542,6 +6543,7 @@ export namespace Prisma {
   export type MessageMaxAggregateOutputType = {
     id: number | null
     content: string | null
+    isPinned: boolean | null
     senderId: number | null
     conversationId: number | null
     createdAt: Date | null
@@ -6550,6 +6552,7 @@ export namespace Prisma {
   export type MessageCountAggregateOutputType = {
     id: number
     content: number
+    isPinned: number
     senderId: number
     conversationId: number
     createdAt: number
@@ -6572,6 +6575,7 @@ export namespace Prisma {
   export type MessageMinAggregateInputType = {
     id?: true
     content?: true
+    isPinned?: true
     senderId?: true
     conversationId?: true
     createdAt?: true
@@ -6580,6 +6584,7 @@ export namespace Prisma {
   export type MessageMaxAggregateInputType = {
     id?: true
     content?: true
+    isPinned?: true
     senderId?: true
     conversationId?: true
     createdAt?: true
@@ -6588,6 +6593,7 @@ export namespace Prisma {
   export type MessageCountAggregateInputType = {
     id?: true
     content?: true
+    isPinned?: true
     senderId?: true
     conversationId?: true
     createdAt?: true
@@ -6683,6 +6689,7 @@ export namespace Prisma {
   export type MessageGroupByOutputType = {
     id: number
     content: string
+    isPinned: boolean
     senderId: number
     conversationId: number
     createdAt: Date
@@ -6710,6 +6717,7 @@ export namespace Prisma {
   export type MessageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     content?: boolean
+    isPinned?: boolean
     senderId?: boolean
     conversationId?: boolean
     createdAt?: boolean
@@ -6724,12 +6732,13 @@ export namespace Prisma {
   export type MessageSelectScalar = {
     id?: boolean
     content?: boolean
+    isPinned?: boolean
     senderId?: boolean
     conversationId?: boolean
     createdAt?: boolean
   }
 
-  export type MessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "content" | "senderId" | "conversationId" | "createdAt", ExtArgs["result"]["message"]>
+  export type MessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "content" | "isPinned" | "senderId" | "conversationId" | "createdAt", ExtArgs["result"]["message"]>
   export type MessageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     sender?: boolean | usetimeDefaultArgs<ExtArgs>
     conversation?: boolean | ConversationDefaultArgs<ExtArgs>
@@ -6747,6 +6756,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: number
       content: string
+      isPinned: boolean
       senderId: number
       conversationId: number
       createdAt: Date
@@ -7124,6 +7134,7 @@ export namespace Prisma {
   interface MessageFieldRefs {
     readonly id: FieldRef<"Message", 'Int'>
     readonly content: FieldRef<"Message", 'String'>
+    readonly isPinned: FieldRef<"Message", 'Boolean'>
     readonly senderId: FieldRef<"Message", 'Int'>
     readonly conversationId: FieldRef<"Message", 'Int'>
     readonly createdAt: FieldRef<"Message", 'DateTime'>
@@ -8571,6 +8582,7 @@ export namespace Prisma {
   export const MessageScalarFieldEnum: {
     id: 'id',
     content: 'content',
+    isPinned: 'isPinned',
     senderId: 'senderId',
     conversationId: 'conversationId',
     createdAt: 'createdAt'
@@ -9013,6 +9025,7 @@ export namespace Prisma {
     NOT?: MessageWhereInput | MessageWhereInput[]
     id?: IntFilter<"Message"> | number
     content?: StringFilter<"Message"> | string
+    isPinned?: BoolFilter<"Message"> | boolean
     senderId?: IntFilter<"Message"> | number
     conversationId?: IntFilter<"Message"> | number
     createdAt?: DateTimeFilter<"Message"> | Date | string
@@ -9024,6 +9037,7 @@ export namespace Prisma {
   export type MessageOrderByWithRelationInput = {
     id?: SortOrder
     content?: SortOrder
+    isPinned?: SortOrder
     senderId?: SortOrder
     conversationId?: SortOrder
     createdAt?: SortOrder
@@ -9039,6 +9053,7 @@ export namespace Prisma {
     OR?: MessageWhereInput[]
     NOT?: MessageWhereInput | MessageWhereInput[]
     content?: StringFilter<"Message"> | string
+    isPinned?: BoolFilter<"Message"> | boolean
     senderId?: IntFilter<"Message"> | number
     conversationId?: IntFilter<"Message"> | number
     createdAt?: DateTimeFilter<"Message"> | Date | string
@@ -9050,6 +9065,7 @@ export namespace Prisma {
   export type MessageOrderByWithAggregationInput = {
     id?: SortOrder
     content?: SortOrder
+    isPinned?: SortOrder
     senderId?: SortOrder
     conversationId?: SortOrder
     createdAt?: SortOrder
@@ -9066,6 +9082,7 @@ export namespace Prisma {
     NOT?: MessageScalarWhereWithAggregatesInput | MessageScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"Message"> | number
     content?: StringWithAggregatesFilter<"Message"> | string
+    isPinned?: BoolWithAggregatesFilter<"Message"> | boolean
     senderId?: IntWithAggregatesFilter<"Message"> | number
     conversationId?: IntWithAggregatesFilter<"Message"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Message"> | Date | string
@@ -9435,6 +9452,7 @@ export namespace Prisma {
 
   export type MessageCreateInput = {
     content: string
+    isPinned?: boolean
     createdAt?: Date | string
     sender: usetimeCreateNestedOneWithoutMessagesInput
     conversation: ConversationCreateNestedOneWithoutMessagesInput
@@ -9444,6 +9462,7 @@ export namespace Prisma {
   export type MessageUncheckedCreateInput = {
     id?: number
     content: string
+    isPinned?: boolean
     senderId: number
     conversationId: number
     createdAt?: Date | string
@@ -9452,6 +9471,7 @@ export namespace Prisma {
 
   export type MessageUpdateInput = {
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     sender?: usetimeUpdateOneRequiredWithoutMessagesNestedInput
     conversation?: ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -9461,6 +9481,7 @@ export namespace Prisma {
   export type MessageUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     senderId?: IntFieldUpdateOperationsInput | number
     conversationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9470,6 +9491,7 @@ export namespace Prisma {
   export type MessageCreateManyInput = {
     id?: number
     content: string
+    isPinned?: boolean
     senderId: number
     conversationId: number
     createdAt?: Date | string
@@ -9477,12 +9499,14 @@ export namespace Prisma {
 
   export type MessageUpdateManyMutationInput = {
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type MessageUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     senderId?: IntFieldUpdateOperationsInput | number
     conversationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9935,6 +9959,7 @@ export namespace Prisma {
   export type MessageCountOrderByAggregateInput = {
     id?: SortOrder
     content?: SortOrder
+    isPinned?: SortOrder
     senderId?: SortOrder
     conversationId?: SortOrder
     createdAt?: SortOrder
@@ -9949,6 +9974,7 @@ export namespace Prisma {
   export type MessageMaxOrderByAggregateInput = {
     id?: SortOrder
     content?: SortOrder
+    isPinned?: SortOrder
     senderId?: SortOrder
     conversationId?: SortOrder
     createdAt?: SortOrder
@@ -9957,6 +9983,7 @@ export namespace Prisma {
   export type MessageMinOrderByAggregateInput = {
     id?: SortOrder
     content?: SortOrder
+    isPinned?: SortOrder
     senderId?: SortOrder
     conversationId?: SortOrder
     createdAt?: SortOrder
@@ -10614,6 +10641,7 @@ export namespace Prisma {
 
   export type MessageCreateWithoutSenderInput = {
     content: string
+    isPinned?: boolean
     createdAt?: Date | string
     conversation: ConversationCreateNestedOneWithoutMessagesInput
     reactions?: ReactionCreateNestedManyWithoutMessageInput
@@ -10622,6 +10650,7 @@ export namespace Prisma {
   export type MessageUncheckedCreateWithoutSenderInput = {
     id?: number
     content: string
+    isPinned?: boolean
     conversationId: number
     createdAt?: Date | string
     reactions?: ReactionUncheckedCreateNestedManyWithoutMessageInput
@@ -10730,6 +10759,7 @@ export namespace Prisma {
     NOT?: MessageScalarWhereInput | MessageScalarWhereInput[]
     id?: IntFilter<"Message"> | number
     content?: StringFilter<"Message"> | string
+    isPinned?: BoolFilter<"Message"> | boolean
     senderId?: IntFilter<"Message"> | number
     conversationId?: IntFilter<"Message"> | number
     createdAt?: DateTimeFilter<"Message"> | Date | string
@@ -10881,6 +10911,7 @@ export namespace Prisma {
 
   export type MessageCreateWithoutConversationInput = {
     content: string
+    isPinned?: boolean
     createdAt?: Date | string
     sender: usetimeCreateNestedOneWithoutMessagesInput
     reactions?: ReactionCreateNestedManyWithoutMessageInput
@@ -10889,6 +10920,7 @@ export namespace Prisma {
   export type MessageUncheckedCreateWithoutConversationInput = {
     id?: number
     content: string
+    isPinned?: boolean
     senderId: number
     createdAt?: Date | string
     reactions?: ReactionUncheckedCreateNestedManyWithoutMessageInput
@@ -11217,6 +11249,7 @@ export namespace Prisma {
 
   export type MessageCreateWithoutReactionsInput = {
     content: string
+    isPinned?: boolean
     createdAt?: Date | string
     sender: usetimeCreateNestedOneWithoutMessagesInput
     conversation: ConversationCreateNestedOneWithoutMessagesInput
@@ -11225,6 +11258,7 @@ export namespace Prisma {
   export type MessageUncheckedCreateWithoutReactionsInput = {
     id?: number
     content: string
+    isPinned?: boolean
     senderId: number
     conversationId: number
     createdAt?: Date | string
@@ -11280,6 +11314,7 @@ export namespace Prisma {
 
   export type MessageUpdateWithoutReactionsInput = {
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     sender?: usetimeUpdateOneRequiredWithoutMessagesNestedInput
     conversation?: ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -11288,6 +11323,7 @@ export namespace Prisma {
   export type MessageUncheckedUpdateWithoutReactionsInput = {
     id?: IntFieldUpdateOperationsInput | number
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     senderId?: IntFieldUpdateOperationsInput | number
     conversationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -11341,6 +11377,7 @@ export namespace Prisma {
   export type MessageCreateManySenderInput = {
     id?: number
     content: string
+    isPinned?: boolean
     conversationId: number
     createdAt?: Date | string
   }
@@ -11380,6 +11417,7 @@ export namespace Prisma {
 
   export type MessageUpdateWithoutSenderInput = {
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     conversation?: ConversationUpdateOneRequiredWithoutMessagesNestedInput
     reactions?: ReactionUpdateManyWithoutMessageNestedInput
@@ -11388,6 +11426,7 @@ export namespace Prisma {
   export type MessageUncheckedUpdateWithoutSenderInput = {
     id?: IntFieldUpdateOperationsInput | number
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     conversationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     reactions?: ReactionUncheckedUpdateManyWithoutMessageNestedInput
@@ -11396,6 +11435,7 @@ export namespace Prisma {
   export type MessageUncheckedUpdateManyWithoutSenderInput = {
     id?: IntFieldUpdateOperationsInput | number
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     conversationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -11446,6 +11486,7 @@ export namespace Prisma {
   export type MessageCreateManyConversationInput = {
     id?: number
     content: string
+    isPinned?: boolean
     senderId: number
     createdAt?: Date | string
   }
@@ -11469,6 +11510,7 @@ export namespace Prisma {
 
   export type MessageUpdateWithoutConversationInput = {
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     sender?: usetimeUpdateOneRequiredWithoutMessagesNestedInput
     reactions?: ReactionUpdateManyWithoutMessageNestedInput
@@ -11477,6 +11519,7 @@ export namespace Prisma {
   export type MessageUncheckedUpdateWithoutConversationInput = {
     id?: IntFieldUpdateOperationsInput | number
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     senderId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     reactions?: ReactionUncheckedUpdateManyWithoutMessageNestedInput
@@ -11485,6 +11528,7 @@ export namespace Prisma {
   export type MessageUncheckedUpdateManyWithoutConversationInput = {
     id?: IntFieldUpdateOperationsInput | number
     content?: StringFieldUpdateOperationsInput | string
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
     senderId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

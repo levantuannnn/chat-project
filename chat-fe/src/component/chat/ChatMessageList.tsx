@@ -13,6 +13,8 @@ interface ChatMessageListProps {
     currentUserId?: number;
     onReactMessage?: (messageId: number, emoji: string) => void;
     onTogglePinMessage?: (messageId: number, isPinned: boolean) => void;
+    //ham them nguoi vao phong
+    onOpenAddMembers?: () => void;
 }
 
 function groupReactions(reactions?: ReactionItem[]) {
@@ -41,7 +43,8 @@ export default function ChatMessageList({
     messagesEndRef,
     currentUserId,
     onReactMessage,
-    onTogglePinMessage
+    onTogglePinMessage,
+    onOpenAddMembers
 }: ChatMessageListProps) {
     // Lưu ID tin nhắn đang mở thanh chọn reaction trên mobile
     const [activeReactionMsgId, setActiveReactionMsgId] = useState<number | null>(null);
@@ -69,6 +72,13 @@ export default function ChatMessageList({
                     <span className="text-xs font-medium text-slate-500">
                         {messages.length} tin nhắn
                     </span>
+                    <button
+                        type="button"
+                        onClick={onOpenAddMembers}
+                        className="rounded-lg px-2 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+                    >
+                        + Thành viên
+                    </button>
                 </div>
             </div>
 
@@ -116,13 +126,13 @@ export default function ChatMessageList({
 
                             {/* Bubble Container */}
                             <div className="relative max-w-md">
-                                {/* Thanh chọn cảm xúc kiểu Messenger (hiện khi hover hoặc bấm nút 😄) */}
+                                {/* Thanh chọn cảm xúc mở khi bấm nút 😄 */}
                                 <div
                                     className={`
                                         absolute -top-10 z-20 flex items-center gap-1 px-2.5 py-1
                                         bg-white/95 backdrop-blur-xl rounded-full shadow-xl border border-slate-200/90
                                         animate-fade-in text-base select-none transition-all duration-150
-                                        ${isPickerOpen ? "flex" : "hidden group-hover:flex"}
+                                        ${isPickerOpen ? "flex" : "hidden"}
                                         ${msg.isMe ? "right-0" : "left-0"}
                                     `}
                                 >
@@ -135,7 +145,7 @@ export default function ChatMessageList({
                                         className="rounded-full px-2 py-1 text-xs text-indigo-700 hover:bg-indigo-50 whitespace-nowrap"
                                         title={msg.isPinned ? "Bỏ ghim tin nhắn" : "Ghim tin nhắn"}
                                     >
-                                        {msg.isPinned ? "Bỏ ghim" : "Ghim"}
+                                        {msg.isPinned ? "Bỏ ghim" : "Ghim tin nhắn"}
                                     </button>
                                     {POPULAR_REACTIONS.map((emoji) => (
                                         <button
@@ -170,11 +180,10 @@ export default function ChatMessageList({
 
                                     {/* Bong bóng tin nhắn */}
                                     <div
-                                        className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed shadow-xs ${
-                                            msg.isMe
-                                                ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-br-none"
-                                                : "bg-white text-slate-800 border border-slate-200/70 rounded-bl-none"
-                                        }`}
+                                        className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed shadow-xs ${msg.isMe
+                                            ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-br-none"
+                                            : "bg-white text-slate-800 border border-slate-200/70 rounded-bl-none"
+                                            }`}
                                     >
                                         {msg.text}
                                     </div>
@@ -197,9 +206,8 @@ export default function ChatMessageList({
                                 {/* Danh sách Reaction đã thả bên dưới tin nhắn */}
                                 {reactionGroups.length > 0 && (
                                     <div
-                                        className={`flex flex-wrap items-center gap-1 mt-1 ${
-                                            msg.isMe ? "justify-end" : "justify-start"
-                                        }`}
+                                        className={`flex flex-wrap items-center gap-1 mt-1 ${msg.isMe ? "justify-end" : "justify-start"
+                                            }`}
                                     >
                                         {reactionGroups.map(({ emoji, count, userIds }) => {
                                             const hasMyReaction = currentUserId ? userIds.includes(currentUserId) : false;
@@ -213,10 +221,9 @@ export default function ChatMessageList({
                                                     className={`
                                                         flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold
                                                         shadow-2xs transition-all cursor-pointer active:scale-95
-                                                        ${
-                                                            hasMyReaction
-                                                                ? "bg-indigo-50 border border-indigo-400 text-indigo-700"
-                                                                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                                                        ${hasMyReaction
+                                                            ? "bg-indigo-50 border border-indigo-400 text-indigo-700"
+                                                            : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
                                                         }
                                                     `}
                                                 >

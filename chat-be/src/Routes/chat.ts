@@ -3,6 +3,7 @@ import { myInfo } from "../controllers/controllers.user.js";
 import {
     getConversations,
     getAvailableUsers,
+    addConversationMembers,
     getConversationMessages,
     getPinnedMessages,
     createConversation,
@@ -17,6 +18,7 @@ const router = express.Router();
 router.get("/conversations", myInfo, getConversations);
 router.get("/users", myInfo, getAvailableUsers);
 router.post("/conversations", myInfo, createConversation);
+router.post("/conversations/:id/members", myInfo, addConversationMembers);
 router.get("/conversations/:id/pinned-messages", myInfo, getPinnedMessages);
 router.get("/conversations/:id/messages", myInfo, getConversationMessages);
 router.get("/conversations/:id/messages", myInfo, getMessages)

@@ -11,6 +11,7 @@ export interface ChatState {
 
     // Modal tạo cuộc trò chuyện
     showNewChatModal: boolean;
+    showAddMembersModal: boolean;
     newChatName: string;
     isNewGroup: boolean;
     availableUsers: ChatUserOption[];
@@ -37,10 +38,20 @@ export type ChatAction =
     | { type: "SET_SEARCH_TERM"; payload: string }
     | { type: "SET_MOBILE_SIDEBAR"; payload: boolean | ((prev: boolean) => boolean) }
     | { type: "SET_SHOW_NEW_CHAT_MODAL"; payload: boolean }
+    | { type: "SET_SHOW_ADD_MEMBERS_MODAL"; payload: boolean }
     | { type: "SET_NEW_CHAT_NAME"; payload: string }
     | { type: "SET_IS_NEW_GROUP"; payload: boolean }
     | { type: "SET_AVAILABLE_USERS"; payload: ChatUserOption[] }
     | { type: "SET_SELECTED_MEMBER_IDS"; payload: number[] }
+    | {
+          type: "UPDATE_CONVERSATION_MEMBERS";
+          payload: {
+              conversationId: number;
+              memberIds: number[];
+              isGroup: boolean;
+              name: string;
+          };
+      }
     | { type: "SET_INPUT_MESSAGE"; payload: string }
     | { type: "APPEND_INPUT_MESSAGE"; payload: string }
     | { type: "SELECT_CONVERSATION"; payload: number }
@@ -99,6 +110,7 @@ export const initialChatState: ChatState = {
     isMobileSidebarOpen: false,
 
     showNewChatModal: false,
+    showAddMembersModal: false,
     newChatName: "",
     isNewGroup: false,
     availableUsers: [],
@@ -161,6 +173,12 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
                 showNewChatModal: action.payload
             };
 
+        case "SET_SHOW_ADD_MEMBERS_MODAL":
+            return {
+                ...state,
+                showAddMembersModal: action.payload
+            };
+
         case "SET_NEW_CHAT_NAME":
             return {
                 ...state,
@@ -183,6 +201,21 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
             return {
                 ...state,
                 selectedMemberIds: action.payload
+            };
+
+        case "UPDATE_CONVERSATION_MEMBERS":
+            return {
+                ...state,
+                conversations: state.conversations.map(conversation =>
+                    conversation.id === action.payload.conversationId
+                        ? {
+                              ...conversation,
+                              memberIds: action.payload.memberIds,
+                              isGroup: action.payload.isGroup,
+                              name: action.payload.name
+                          }
+                        : conversation
+                )
             };
 
         case "SET_INPUT_MESSAGE":
@@ -297,6 +330,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
                 isNewGroup: false,
                 selectedMemberIds: [],
                 showNewChatModal: false,
+                showAddMembersModal: false,
                 isMobileSidebarOpen: false,
                 typingUser: null
             };

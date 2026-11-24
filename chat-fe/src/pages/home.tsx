@@ -4,6 +4,7 @@ import ChatSidebar from "../Component/chat/ChatSidebar";
 import ChatMessageList from "../Component/chat/ChatMessageList";
 import ChatInput from "../Component/chat/ChatInput";
 import CreateChatModal from "../Component/chat/CreateChatModal";
+import AddMembersModal from "../Component/chat/AddMembersModal";
 
 export default function Home() {
     const {
@@ -25,6 +26,7 @@ export default function Home() {
         typingUser,
         inputMessage,
         showNewChatModal,
+        showAddMembersModal,
         newChatName,
         isNewGroup
     } = state;
@@ -32,6 +34,7 @@ export default function Home() {
         setIsMobileSidebarOpen,
         setSearchTerm,
         setShowNewChatModal,
+        setShowAddMembersModal,
         setNewChatName,
         setIsNewGroup,
         handleSelectConversation,
@@ -41,6 +44,7 @@ export default function Home() {
         handleToggleMember,
         handleReactMessage,
         handleTogglePinMessage,
+        handleAddMembers,
         handleInsertEmoji,
         handleLogout
     } = actions;
@@ -82,6 +86,7 @@ export default function Home() {
                         currentUserId={currentUserId}
                         onReactMessage={handleReactMessage}
                         onTogglePinMessage={handleTogglePinMessage}
+                        onOpenAddMembers={() => setShowAddMembersModal(true)}
                     />
 
                     <ChatInput
@@ -106,6 +111,14 @@ export default function Home() {
                 selectedMemberIds={selectedMemberIds}
                 onToggleMember={handleToggleMember}
                 onSubmit={handleCreateConversation}
+            />
+
+            <AddMembersModal
+                isOpen={showAddMembersModal}
+                users={availableUsers}
+                existingMemberIds={activeConversation.memberIds ?? []}
+                onClose={() => setShowAddMembersModal(false)}
+                onSubmit={handleAddMembers}
             />
         </div>
     );

@@ -165,6 +165,7 @@ exports.Prisma.ConversationMemberScalarFieldEnum = {
 exports.Prisma.MessageScalarFieldEnum = {
   id: 'id',
   content: 'content',
+  isPinned: 'isPinned',
   senderId: 'senderId',
   conversationId: 'conversationId',
   createdAt: 'createdAt'

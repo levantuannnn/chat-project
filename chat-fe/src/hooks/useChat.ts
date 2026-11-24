@@ -120,7 +120,8 @@ export default function useChat() {
                                 "Cuộc trò chuyện",
                             isGroup: conversation.isGroup,
                             lastMessage: conversation.messages?.[0]?.content || "",
-                            messages: []
+                            messages: [],
+                            memberIds: conversation.members?.map(member => Number(member.userId)) || []
                         };
                     })
                 });
@@ -423,7 +424,8 @@ export default function useChat() {
                       "Cuộc trò chuyện",
                 isGroup: state.isNewGroup,
                 lastMessage: "",
-                messages: []
+                messages: [],
+                memberIds: [state.currentUserId, ...selectedMemberIds]
             };
             dispatch({ type: "CREATE_CONVERSATION", payload: newConv });
         } catch (error) {
@@ -487,6 +489,47 @@ export default function useChat() {
         }
     }
 
+    async function handleAddMembers(memberIds: number[]): Promise<string | null> {
+        if (!activeConversation.id) {
+            return "Vui lòng chọn một phòng chat trước.";
+        }
+
+        try {
+            const response = await fetch(
+                `/chat/conversations/${activeConversation.id}/members`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ memberIds })
+                }
+            );
+            const result = await response.json();
+            if (!response.ok || !result.success || !Array.isArray(result.data?.members)) {
+                throw new Error(result.message || `Thêm thành viên thất bại (HTTP ${response.status}).`);
+            }
+
+            dispatch({
+                type: "UPDATE_CONVERSATION_MEMBERS",
+                payload: {
+                    conversationId: activeConversation.id,
+                    memberIds: result.data.members.map((member: { userId: number }) =>
+                        Number(member.userId)
+                    ),
+                    isGroup: Boolean(result.data.isGroup),
+                    name: result.data.isGroup
+                        ? result.data.name || "Nhóm chat"
+                        : activeConversation.name
+                }
+            });
+            dispatch({ type: "SET_SHOW_ADD_MEMBERS_MODAL", payload: false });
+            return null;
+        } catch (error) {
+            console.error("Không thể thêm thành viên vào phòng chat:", error);
+            return error instanceof Error ? error.message : "Không thể thêm thành viên.";
+        }
+    }
+
     // 11. Chèn Emoji vào ô nhập tin nhắn
     function handleInsertEmoji(emoji: string) {
         dispatch({ type: "APPEND_INPUT_MESSAGE", payload: emoji });
@@ -501,6 +544,9 @@ export default function useChat() {
 
     const setShowNewChatModal = (show: boolean) =>
         dispatch({ type: "SET_SHOW_NEW_CHAT_MODAL", payload: show });
+
+    const setShowAddMembersModal = (show: boolean) =>
+        dispatch({ type: "SET_SHOW_ADD_MEMBERS_MODAL", payload: show });
 
     const setNewChatName = (name: string) =>
         dispatch({ type: "SET_NEW_CHAT_NAME", payload: name });
@@ -531,6 +577,7 @@ export default function useChat() {
         setIsMobileSidebarOpen,
         setSearchTerm,
         setShowNewChatModal,
+        setShowAddMembersModal,
         setNewChatName,
         setIsNewGroup,
         handleToggleMember,
@@ -540,6 +587,7 @@ export default function useChat() {
         handleCreateConversation,
         handleReactMessage,
         handleTogglePinMessage,
+        handleAddMembers,
         handleInsertEmoji,
         handleLogout
     };

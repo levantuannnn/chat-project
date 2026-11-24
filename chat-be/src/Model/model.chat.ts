@@ -27,6 +27,82 @@ export async function createConversation(memberUserIds: number[], isGroup = fals
         }
     });
 }
+//ham them nguoi vao phong
+
+export async function addConversationMembers(
+    conversationId: number,
+    requesterUserId: number,
+    memberUserIds: number[]
+) {
+    return prisma.$transaction(async (tx) => {
+        const conversation = await tx.conversation.findFirst({
+            where: {
+                id: conversationId,
+                members: { some: { userId: requesterUserId } }
+            },
+            select: {
+                id: true,
+                isGroup: true,
+                _count: { select: { members: true } }
+            }
+        });
+
+        if (!conversation) {
+            return { status: "not-found" as const };
+        }
+
+        const uniqueMemberIds = Array.from(new Set(memberUserIds))
+            .filter(userId => userId !== requesterUserId);
+        const existingMembers = await tx.conversationMember.findMany({
+            where: {
+                conversationId,
+                userId: { in: uniqueMemberIds }
+            },
+            select: { userId: true }
+        });
+        const existingMemberIds = new Set(existingMembers.map(member => member.userId));
+        const newMemberIds = uniqueMemberIds.filter(userId => !existingMemberIds.has(userId));
+
+        for (const userId of newMemberIds) {
+            await tx.conversationMember.upsert({
+                where: {
+                    conversationId_userId: {
+                        conversationId,
+                        userId
+                    }
+                },
+                update: {},
+                create: {
+                    conversationId,
+                    userId
+                }
+            });
+        }
+
+        const updatedConversation = await tx.conversation.update({
+            where: { id: conversationId },
+            data: {
+                isGroup: conversation.isGroup || conversation._count.members + newMemberIds.length > 2
+            },
+            include: {
+                members: {
+                    include: {
+                        user: {
+                            select: {
+                                id: true,
+                                email: true,
+                                name: true,
+                                avatar: true
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        return { status: "added" as const, conversation: updatedConversation };
+    });
+}
 
 export async function getUserConversations(userId: number) {
     return prisma.conversation.findMany({
