@@ -453,3 +453,116 @@ export async function removeReaction(messageId: number, userId: number) {
     });
 }
 
+// ==========================================
+// QUẢN LÝ LỊCH SỬ CUỘC GỌI (CALL LOGS)
+// ==========================================
+
+const callUserSelect = {
+    id: true,
+    name: true,
+    email: true,
+    avatar: true
+};
+
+export async function createCallLog(params: {
+    conversationId: number;
+    callerId: number;
+    receiverId?: number;
+    callType?: "audio" | "video";
+    status?: "ringing" | "answered" | "missed" | "rejected" | "ended";
+}) {
+    const { conversationId, callerId, receiverId, callType = "video", status = "ringing" } = params;
+    return prisma.callLog.create({
+        data: {
+            conversationId,
+            callerId,
+            receiverId: receiverId ?? null,
+            callType,
+            status
+        },
+        include: {
+            caller: { select: callUserSelect },
+            receiver: { select: callUserSelect }
+        }
+    });
+}
+
+export async function markCallAnswered(callLogId: number) {
+    return prisma.callLog.update({
+        where: { id: callLogId },
+        data: {
+            status: "answered",
+            startedAt: new Date()
+        },
+        include: {
+            caller: { select: callUserSelect },
+            receiver: { select: callUserSelect }
+        }
+    });
+}
+
+export async function finishCallLog(
+    callLogId: number,
+    finalStatus?: "ended" | "rejected" | "missed"
+) {
+    const existing = await prisma.callLog.findUnique({
+        where: { id: callLogId }
+    });
+    if (!existing) return null;
+
+    // Nếu đã kết thúc trước đó thì không ghi đè
+    if (["ended", "rejected", "missed"].includes(existing.status)) {
+        return prisma.callLog.findUnique({
+            where: { id: callLogId },
+            include: {
+                caller: { select: callUserSelect },
+                receiver: { select: callUserSelect }
+            }
+        });
+    }
+
+    const endedAt = new Date();
+    const resolvedStatus =
+        finalStatus ?? (existing.status === "answered" ? "ended" : "missed");
+
+    let duration = 0;
+    if (existing.startedAt && resolvedStatus === "ended") {
+        duration = Math.max(0, Math.round((endedAt.getTime() - existing.startedAt.getTime()) / 1000));
+    }
+
+    return prisma.callLog.update({
+        where: { id: callLogId },
+        data: {
+            status: resolvedStatus,
+            endedAt,
+            duration
+        },
+        include: {
+            caller: { select: callUserSelect },
+            receiver: { select: callUserSelect }
+        }
+    });
+}
+
+export async function getCallHistory(conversationId: number, userId: number, limit = 50) {
+    const isMember = await prisma.conversation.findFirst({
+        where: {
+            id: conversationId,
+            members: { some: { userId } }
+        },
+        select: { id: true }
+    });
+
+    if (!isMember) return null;
+
+    return prisma.callLog.findMany({
+        where: { conversationId },
+        orderBy: { createdAt: "asc" },
+        take: limit,
+        include: {
+            caller: { select: callUserSelect },
+            receiver: { select: callUserSelect }
+        }
+    });
+}
+

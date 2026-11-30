@@ -8,7 +8,8 @@ import {
     getPinnedMessages as getPinnedMessagesModel,
     loadMesage as loadMesageModel,
     saveMessage as saveMessageModel,
-    setMessagePinned as setMessagePinnedModel
+    setMessagePinned as setMessagePinnedModel,
+    getCallHistory as getCallHistoryModel
 } from "../model/model.chat.js";
 import { getAvailableUsers as getAvailableUsersModel } from "../model/model.user.js";
 import { getIO, isUserOnline } from "./socket.controller.js";
@@ -290,6 +291,29 @@ export async function p2pcall(req: Request, res: Response, next: NextFunction) {
                 iceServers: DEFAULT_ICE_SERVERS
             }
         });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function getCallHistory(req: Request, res: Response, next: NextFunction) {
+    try {
+        const conversationId = Number(req.params.id);
+        const userId = getAuthenticatedUserId(req);
+
+        if (!Number.isSafeInteger(conversationId) || conversationId <= 0) {
+            return res.status(400).json({ success: false, message: "conversationId không hợp lệ" });
+        }
+        if (!userId) {
+            return res.status(401).json({ success: false, message: "Không xác định được người dùng" });
+        }
+
+        const calls = await getCallHistoryModel(conversationId, userId);
+        if (!calls) {
+            return res.status(404).json({ success: false, message: "Không tìm thấy cuộc trò chuyện" });
+        }
+
+        return res.status(200).json({ success: true, data: calls });
     } catch (error) {
         next(error);
     }

@@ -1,11 +1,12 @@
 import { useState, type RefObject } from "react";
-import type { MessageItem, ReactionItem } from "../../types/chat.types.js";
+import type { CallLogItem, MessageItem, ReactionItem } from "../../types/chat.types.js";
 
 const POPULAR_REACTIONS = ["❤️", "👍", "😂", "😮", "😢", "😡"];
 
 interface ChatMessageListProps {
     messages: MessageItem[];
     pinnedMessages: MessageItem[];
+    callLogs?: CallLogItem[];
     activeConversationName: string;
     isGroup: boolean;
     typingUser: string | null;
@@ -38,6 +39,7 @@ function groupReactions(reactions?: ReactionItem[]) {
 export default function ChatMessageList({
     messages,
     pinnedMessages,
+    callLogs = [],
     activeConversationName,
     isGroup,
     typingUser,
@@ -52,6 +54,23 @@ export default function ChatMessageList({
     const [activeReactionMsgId, setActiveReactionMsgId] = useState<number | null>(null);
     const [pinningMessageId, setPinningMessageId] = useState<number | null>(null);
     const [pinError, setPinError] = useState<string | null>(null);
+    const [showCallHistory, setShowCallHistory] = useState(false);
+
+    function formatCallDuration(seconds: number) {
+        const mins = Math.floor(seconds / 60).toString().padStart(2, "0");
+        const secs = (seconds % 60).toString().padStart(2, "0");
+        return `${mins}:${secs}`;
+    }
+
+    function getCallStatusLabel(log: CallLogItem) {
+        const typeLabel = log.callType === "audio" ? "Cuộc gọi thoại" : "Cuộc gọi video";
+        if (log.status === "ended" || log.status === "answered") {
+            return `${typeLabel} • ${formatCallDuration(log.duration)}`;
+        }
+        if (log.status === "rejected") return `${typeLabel} bị từ chối`;
+        if (log.status === "missed") return `${typeLabel} nhỡ`;
+        return `${typeLabel} đang gọi`;
+    }
 
     async function togglePin(messageId: number, isPinned: boolean) {
         setPinError(null);
@@ -114,6 +133,18 @@ export default function ChatMessageList({
                             </button>
                         </>
                     )}
+                    <button
+                        type="button"
+                        onClick={() => setShowCallHistory(prev => !prev)}
+                        className={`rounded-lg px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                            showCallHistory
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "text-slate-600 hover:bg-slate-100"
+                        }`}
+                        title="Xem lịch sử cuộc gọi"
+                    >
+                        📞 {callLogs.length}
+                    </button>
                     <span className="text-xs font-medium text-slate-500">
                         {messages.length} tin nhắn
                     </span>
@@ -150,19 +181,111 @@ export default function ChatMessageList({
                 </div>
             )}
 
+            {showCallHistory && (
+                <div className="max-h-40 overflow-y-auto px-4 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-700">Lịch sử cuộc gọi</span>
+                        <button
+                            type="button"
+                            onClick={() => setShowCallHistory(false)}
+                            className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
+                        >
+                            Đóng
+                        </button>
+                    </div>
+                    {callLogs.length === 0 ? (
+                        <p className="text-xs text-slate-400 py-1">Chưa có cuộc gọi nào trong cuộc trò chuyện này.</p>
+                    ) : (
+                        [...callLogs].reverse().map(log => {
+                            const isCaller = Number(log.callerId) === currentUserId;
+                            const callerLabel = isCaller
+                                ? "Bạn"
+                                : log.caller?.name || log.caller?.email || "Người dùng";
+                            const isMissedOrRejected = log.status === "missed" || log.status === "rejected";
+                            const timeLabel = new Date(log.createdAt).toLocaleString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                day: "2-digit",
+                                month: "2-digit"
+                            });
+
+                            return (
+                                <div
+                                    key={log.id}
+                                    className="flex items-center justify-between rounded-xl bg-white px-3 py-1.5 text-xs border border-slate-200/80"
+                                >
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <span>{log.callType === "audio" ? "📞" : "📹"}</span>
+                                        <span className={`font-medium truncate ${isMissedOrRejected ? "text-rose-600" : "text-slate-800"}`}>
+                                            {callerLabel}: {getCallStatusLabel(log)}
+                                        </span>
+                                    </div>
+                                    <span className="text-[11px] text-slate-400 shrink-0 ml-2">{timeLabel}</span>
+                                </div>
+                            );
+                        })
+                    )}
+                </div>
+            )}
+
             {pinError && (
                 <p className="px-4 py-2 text-sm text-red-600" role="alert">
                     Không thể cập nhật ghim: {pinError}
                 </p>
             )}
 
-            {/* Message Bubble Feed */}
+            {/* Message Bubble Feed + Call Logs Timeline */}
             <div className="flex-1 overflow-y-auto min-h-0 p-4 sm:p-6 space-y-4 overscroll-contain">
-                {messages.map((msg) => {
-                    const reactionGroups = groupReactions(msg.reactions);
-                    const isPickerOpen = activeReactionMsgId === msg.id;
+                {[
+                    ...messages.map((msg, idx) => ({
+                        kind: "message" as const,
+                        timestamp: msg.createdAt ? new Date(msg.createdAt).getTime() : idx,
+                        msg
+                    })),
+                    ...callLogs.map((log) => ({
+                        kind: "call" as const,
+                        timestamp: new Date(log.createdAt).getTime(),
+                        log
+                    }))
+                ]
+                    .sort((a, b) => a.timestamp - b.timestamp)
+                    .map((entry) => {
+                        if (entry.kind === "call") {
+                            const log = entry.log;
+                            const isCaller = Number(log.callerId) === currentUserId;
+                            const callerLabel = isCaller
+                                ? "Bạn"
+                                : log.caller?.name || log.caller?.email || "Người dùng";
+                            const isMissedOrRejected = log.status === "missed" || log.status === "rejected";
+                            const timeLabel = new Date(log.createdAt).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit"
+                            });
 
-                    return (
+                            return (
+                                <div key={`call-${log.id}`} className="flex justify-center my-2">
+                                    <div
+                                        className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium border shadow-2xs ${
+                                            isMissedOrRejected
+                                                ? "bg-rose-50 text-rose-700 border-rose-200"
+                                                : "bg-white text-slate-700 border-slate-200"
+                                        }`}
+                                    >
+                                        <span>{log.callType === "audio" ? "📞" : "📹"}</span>
+                                        <span>
+                                            {callerLabel}: {getCallStatusLabel(log)}
+                                        </span>
+                                        <span className="text-[10px] opacity-70">• {timeLabel}</span>
+                                    </div>
+                                </div>
+                            );
+                        }
+
+                        const msg = entry.msg;
+                        const reactionGroups = groupReactions(msg.reactions);
+                        const isPickerOpen = activeReactionMsgId === msg.id;
+
+                        return (
                         <div
                             key={msg.id}
                             id={`message-${msg.id}`}

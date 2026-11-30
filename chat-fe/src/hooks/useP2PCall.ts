@@ -13,6 +13,7 @@ interface UseP2PCallParams {
 
 interface IncomingCallData {
     conversationId?: number;
+    callLogId?: number;
     callerId: number;
     callerName?: string;
     targetUserId?: number;
@@ -55,6 +56,7 @@ export default function useP2PCall({
 
     const peerUserIdRef = useRef<number | null>(null);
     const conversationIdRef = useRef<number | null>(null);
+    const callLogIdRef = useRef<number | null>(null);
     const callStatusRef = useRef<CallStatus>("idle");
 
     useEffect(() => {
@@ -123,6 +125,7 @@ export default function useP2PCall({
 
         pendingOfferRef.current = null;
         pendingCandidatesRef.current = [];
+        callLogIdRef.current = null;
         setCallStatus("idle");
         setPeerUserId(null);
         setPeerName("");
@@ -227,6 +230,7 @@ export default function useP2PCall({
 
             setCallError(null);
             pendingOfferRef.current = data.offer;
+            callLogIdRef.current = data.callLogId ? Number(data.callLogId) : null;
             setPeerUserId(Number(data.callerId));
             setPeerName(data.callerName || "Người dùng");
             setConversationId(data.conversationId ? Number(data.conversationId) : null);
@@ -332,10 +336,14 @@ export default function useP2PCall({
                         callType: type,
                         offer
                     },
-                    (res: { success: boolean; offline?: boolean; error?: string }) => {
+                    (res: { success: boolean; offline?: boolean; callLogId?: number; error?: string }) => {
                         if (!res?.success) {
                             setCallError(res?.error || "Không thể kết nối cuộc gọi.");
                             cleanupCall();
+                            return;
+                        }
+                        if (res.callLogId) {
+                            callLogIdRef.current = Number(res.callLogId);
                         }
                     }
                 );
@@ -369,6 +377,7 @@ export default function useP2PCall({
 
             socketRef.current.emit("accept_call", {
                 conversationId: conversationIdRef.current ?? undefined,
+                callLogId: callLogIdRef.current ?? undefined,
                 callerId: peerUserIdRef.current,
                 targetUserId: currentUserId,
                 answer
@@ -390,6 +399,7 @@ export default function useP2PCall({
         if (socketRef.current?.connected && (peerUserIdRef.current || conversationIdRef.current)) {
             socketRef.current.emit("reject_call", {
                 conversationId: conversationIdRef.current ?? undefined,
+                callLogId: callLogIdRef.current ?? undefined,
                 callerId: peerUserIdRef.current,
                 targetUserId: currentUserId,
                 reason: "Người nhận đã từ chối cuộc gọi"
@@ -403,6 +413,7 @@ export default function useP2PCall({
         if (socketRef.current?.connected && (peerUserIdRef.current || conversationIdRef.current)) {
             socketRef.current.emit("end_call", {
                 conversationId: conversationIdRef.current ?? undefined,
+                callLogId: callLogIdRef.current ?? undefined,
                 fromUserId: currentUserId,
                 targetUserId: peerUserIdRef.current ?? undefined
             });

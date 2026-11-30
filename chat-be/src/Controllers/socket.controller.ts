@@ -1,5 +1,12 @@
 import { Server, Socket } from "socket.io";
-import { sendMessage, toggleReaction, getMessageReactions } from "../model/model.chat.js";
+import {
+    sendMessage,
+    toggleReaction,
+    getMessageReactions,
+    createCallLog,
+    markCallAnswered,
+    finishCallLog
+} from "../model/model.chat.js";
 
 interface SendMessagePayload {
     conversationId: number;
@@ -30,6 +37,7 @@ interface CallUserPayload {
 
 interface AcceptCallPayload {
     conversationId?: number;
+    callLogId?: number;
     callerId: number;
     targetUserId?: number;
     answer: unknown;
@@ -37,6 +45,7 @@ interface AcceptCallPayload {
 
 interface RejectCallPayload {
     conversationId?: number;
+    callLogId?: number;
     callerId: number;
     targetUserId?: number;
     reason?: string;
@@ -44,6 +53,7 @@ interface RejectCallPayload {
 
 interface EndCallPayload {
     conversationId?: number;
+    callLogId?: number;
     fromUserId?: number;
     targetUserId?: number;
 }
@@ -88,6 +98,17 @@ function relaySignal(
     }
     if (conversationId) {
         socket.to(`room_${conversationId}`).emit(event, payload);
+    }
+}
+
+function emitCallLogged(
+    io: Server,
+    log: { conversationId: number; callerId: number; receiverId?: number | null }
+) {
+    io.to(`room_${log.conversationId}`).emit("call_logged", log);
+    io.to(`user_${log.callerId}`).emit("call_logged", log);
+    if (log.receiverId) {
+        io.to(`user_${log.receiverId}`).emit("call_logged", log);
     }
 }
 
@@ -193,11 +214,11 @@ export function registerSocketHandlers(io: Server) {
             }
         });
 
-        // 7. WebRTC P2P Call Signaling
+        // 7. WebRTC P2P Call Signaling + Lưu lịch sử cuộc gọi (CallLog)
         // 7.1 Gọi cho người dùng khác (gửi SDP offer)
-        socket.on("call_user", (
+        socket.on("call_user", async (
             payload: CallUserPayload,
-            callback?: (res: { success: boolean; offline?: boolean; error?: string }) => void
+            callback?: (res: { success: boolean; offline?: boolean; callLogId?: number; error?: string }) => void
         ) => {
             const { conversationId, callerId, callerName, targetUserId, callType = "video", offer } = payload;
             if (!callerId || !offer || (!targetUserId && !conversationId)) {
@@ -205,39 +226,92 @@ export function registerSocketHandlers(io: Server) {
                 return;
             }
 
-            if (targetUserId && !isUserOnline(Number(targetUserId))) {
+            const convId = conversationId ? Number(conversationId) : undefined;
+            const parsedCallerId = Number(callerId);
+            const parsedTargetId = targetUserId ? Number(targetUserId) : undefined;
+            const targetOnline = parsedTargetId ? isUserOnline(parsedTargetId) : true;
+
+            if (!targetOnline) {
+                if (convId) {
+                    try {
+                        const missedLog = await createCallLog({
+                            conversationId: convId,
+                            callerId: parsedCallerId,
+                            receiverId: parsedTargetId,
+                            callType,
+                            status: "missed"
+                        });
+                        emitCallLogged(io, missedLog);
+                    } catch (err) {
+                        console.error("[Socket.io] Lỗi lưu missed CallLog:", err);
+                    }
+                }
                 callback?.({ success: false, offline: true, error: "Người dùng hiện không trực tuyến" });
                 return;
+            }
+
+            let callLogId: number | undefined;
+            if (convId) {
+                try {
+                    const log = await createCallLog({
+                        conversationId: convId,
+                        callerId: parsedCallerId,
+                        receiverId: parsedTargetId,
+                        callType,
+                        status: "ringing"
+                    });
+                    callLogId = log.id;
+                    socket.data.activeCallLogId = log.id;
+                    socket.data.activeCallConversationId = convId;
+                    emitCallLogged(io, log);
+                } catch (err) {
+                    console.error("[Socket.io] Lỗi tạo CallLog:", err);
+                }
             }
 
             relaySignal(
                 socket,
                 "incoming_call",
                 {
-                    conversationId,
-                    callerId: Number(callerId),
+                    conversationId: convId,
+                    callLogId,
+                    callerId: parsedCallerId,
                     callerName: callerName ?? "Người dùng",
-                    targetUserId: targetUserId ? Number(targetUserId) : undefined,
+                    targetUserId: parsedTargetId,
                     callType,
                     offer
                 },
-                targetUserId ? Number(targetUserId) : undefined,
-                conversationId
+                parsedTargetId,
+                convId
             );
 
-            callback?.({ success: true });
+            callback?.({ success: true, callLogId });
         });
 
         // 7.2 Chấp nhận cuộc gọi (gửi SDP answer)
-        socket.on("accept_call", (payload: AcceptCallPayload) => {
-            const { conversationId, callerId, targetUserId, answer } = payload;
+        socket.on("accept_call", async (payload: AcceptCallPayload) => {
+            const { conversationId, callLogId, callerId, targetUserId, answer } = payload;
             if (!answer || (!callerId && !conversationId)) return;
+
+            if (callLogId) {
+                socket.data.activeCallLogId = Number(callLogId);
+                if (conversationId) socket.data.activeCallConversationId = Number(conversationId);
+                try {
+                    const answered = await markCallAnswered(Number(callLogId));
+                    if (answered) {
+                        emitCallLogged(io, answered);
+                    }
+                } catch (err) {
+                    console.error("[Socket.io] Lỗi cập nhật CallLog answered:", err);
+                }
+            }
 
             relaySignal(
                 socket,
                 "call_accepted",
                 {
                     conversationId,
+                    callLogId,
                     callerId: Number(callerId),
                     targetUserId: targetUserId ? Number(targetUserId) : undefined,
                     answer
@@ -248,15 +322,27 @@ export function registerSocketHandlers(io: Server) {
         });
 
         // 7.3 Từ chối / báo bận cuộc gọi
-        socket.on("reject_call", (payload: RejectCallPayload) => {
-            const { conversationId, callerId, targetUserId, reason } = payload;
+        socket.on("reject_call", async (payload: RejectCallPayload) => {
+            const { conversationId, callLogId, callerId, targetUserId, reason } = payload;
             if (!callerId && !conversationId) return;
+
+            if (callLogId) {
+                try {
+                    const finished = await finishCallLog(Number(callLogId), "rejected");
+                    if (finished) {
+                        emitCallLogged(io, finished);
+                    }
+                } catch (err) {
+                    console.error("[Socket.io] Lỗi cập nhật CallLog rejected:", err);
+                }
+            }
 
             relaySignal(
                 socket,
                 "call_rejected",
                 {
                     conversationId,
+                    callLogId,
                     callerId: Number(callerId),
                     targetUserId: targetUserId ? Number(targetUserId) : undefined,
                     reason: reason ?? "Người nhận đã từ chối cuộc gọi"
@@ -267,15 +353,30 @@ export function registerSocketHandlers(io: Server) {
         });
 
         // 7.4 Kết thúc / hủy cuộc gọi
-        socket.on("end_call", (payload: EndCallPayload) => {
-            const { conversationId, fromUserId, targetUserId } = payload;
+        socket.on("end_call", async (payload: EndCallPayload) => {
+            const { conversationId, callLogId, fromUserId, targetUserId } = payload;
             if (!targetUserId && !conversationId) return;
+
+            const resolvedCallLogId = callLogId ?? (socket.data.activeCallLogId as number | undefined);
+            if (resolvedCallLogId) {
+                socket.data.activeCallLogId = undefined;
+                socket.data.activeCallConversationId = undefined;
+                try {
+                    const finished = await finishCallLog(Number(resolvedCallLogId));
+                    if (finished) {
+                        emitCallLogged(io, finished);
+                    }
+                } catch (err) {
+                    console.error("[Socket.io] Lỗi cập nhật CallLog ended:", err);
+                }
+            }
 
             relaySignal(
                 socket,
                 "call_ended",
                 {
                     conversationId,
+                    callLogId: resolvedCallLogId,
                     fromUserId: fromUserId ? Number(fromUserId) : undefined,
                     targetUserId: targetUserId ? Number(targetUserId) : undefined
                 },
@@ -314,7 +415,20 @@ export function registerSocketHandlers(io: Server) {
         });
 
         // 8. Ngắt kết nối
-        socket.on("disconnect", () => {
+        socket.on("disconnect", async () => {
+            const activeCallLogId = socket.data.activeCallLogId as number | undefined;
+            const activeCallConvId = socket.data.activeCallConversationId as number | undefined;
+            if (activeCallLogId) {
+                try {
+                    const finished = await finishCallLog(activeCallLogId);
+                    if (finished) {
+                        emitCallLogged(io, finished);
+                    }
+                } catch (err) {
+                    console.error("[Socket.io] Lỗi đóng CallLog khi disconnect:", err);
+                }
+            }
+
             const userId = socket.data.userId as number | undefined;
             if (userId) {
                 const userSockets = onlineUsers.get(userId);

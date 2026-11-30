@@ -179,6 +179,19 @@ exports.Prisma.ReactionScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.CallLogScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  callerId: 'callerId',
+  receiverId: 'receiverId',
+  callType: 'callType',
+  status: 'status',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  duration: 'duration',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -217,6 +230,11 @@ exports.Prisma.ReactionOrderByRelevanceFieldEnum = {
   emoji: 'emoji'
 };
 
+exports.Prisma.CallLogOrderByRelevanceFieldEnum = {
+  callType: 'callType',
+  status: 'status'
+};
+
 
 exports.Prisma.ModelName = {
   usetime: 'usetime',
@@ -225,7 +243,8 @@ exports.Prisma.ModelName = {
   Conversation: 'Conversation',
   ConversationMember: 'ConversationMember',
   Message: 'Message',
-  Reaction: 'Reaction'
+  Reaction: 'Reaction',
+  CallLog: 'CallLog'
 };
 
 /**

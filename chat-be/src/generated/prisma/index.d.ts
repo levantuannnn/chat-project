@@ -48,6 +48,11 @@ export type Message = $Result.DefaultSelection<Prisma.$MessagePayload>
  * 
  */
 export type Reaction = $Result.DefaultSelection<Prisma.$ReactionPayload>
+/**
+ * Model CallLog
+ * 
+ */
+export type CallLog = $Result.DefaultSelection<Prisma.$CallLogPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -239,6 +244,16 @@ export class PrismaClient<
     * ```
     */
   get reaction(): Prisma.ReactionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.callLog`: Exposes CRUD operations for the **CallLog** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CallLogs
+    * const callLogs = await prisma.callLog.findMany()
+    * ```
+    */
+  get callLog(): Prisma.CallLogDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -692,7 +707,8 @@ export namespace Prisma {
     Conversation: 'Conversation',
     ConversationMember: 'ConversationMember',
     Message: 'Message',
-    Reaction: 'Reaction'
+    Reaction: 'Reaction',
+    CallLog: 'CallLog'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -708,7 +724,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "usetime" | "refestoken" | "emailOtp" | "conversation" | "conversationMember" | "message" | "reaction"
+      modelProps: "usetime" | "refestoken" | "emailOtp" | "conversation" | "conversationMember" | "message" | "reaction" | "callLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1174,6 +1190,72 @@ export namespace Prisma {
           }
         }
       }
+      CallLog: {
+        payload: Prisma.$CallLogPayload<ExtArgs>
+        fields: Prisma.CallLogFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CallLogFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CallLogPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CallLogFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CallLogPayload>
+          }
+          findFirst: {
+            args: Prisma.CallLogFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CallLogPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CallLogFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CallLogPayload>
+          }
+          findMany: {
+            args: Prisma.CallLogFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CallLogPayload>[]
+          }
+          create: {
+            args: Prisma.CallLogCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CallLogPayload>
+          }
+          createMany: {
+            args: Prisma.CallLogCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.CallLogDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CallLogPayload>
+          }
+          update: {
+            args: Prisma.CallLogUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CallLogPayload>
+          }
+          deleteMany: {
+            args: Prisma.CallLogDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CallLogUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.CallLogUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CallLogPayload>
+          }
+          aggregate: {
+            args: Prisma.CallLogAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCallLog>
+          }
+          groupBy: {
+            args: Prisma.CallLogGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CallLogGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CallLogCountArgs<ExtArgs>
+            result: $Utils.Optional<CallLogCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1304,6 +1386,7 @@ export namespace Prisma {
     conversationMember?: ConversationMemberOmit
     message?: MessageOmit
     reaction?: ReactionOmit
+    callLog?: CallLogOmit
   }
 
   /* Types for Logging */
@@ -1388,6 +1471,8 @@ export namespace Prisma {
     messages: number
     conversationMembers: number
     reactions: number
+    callsInitiated: number
+    callsReceived: number
   }
 
   export type UsetimeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -1395,6 +1480,8 @@ export namespace Prisma {
     messages?: boolean | UsetimeCountOutputTypeCountMessagesArgs
     conversationMembers?: boolean | UsetimeCountOutputTypeCountConversationMembersArgs
     reactions?: boolean | UsetimeCountOutputTypeCountReactionsArgs
+    callsInitiated?: boolean | UsetimeCountOutputTypeCountCallsInitiatedArgs
+    callsReceived?: boolean | UsetimeCountOutputTypeCountCallsReceivedArgs
   }
 
   // Custom InputTypes
@@ -1436,6 +1523,20 @@ export namespace Prisma {
     where?: ReactionWhereInput
   }
 
+  /**
+   * UsetimeCountOutputType without action
+   */
+  export type UsetimeCountOutputTypeCountCallsInitiatedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CallLogWhereInput
+  }
+
+  /**
+   * UsetimeCountOutputType without action
+   */
+  export type UsetimeCountOutputTypeCountCallsReceivedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CallLogWhereInput
+  }
+
 
   /**
    * Count Type ConversationCountOutputType
@@ -1444,11 +1545,13 @@ export namespace Prisma {
   export type ConversationCountOutputType = {
     members: number
     messages: number
+    callLogs: number
   }
 
   export type ConversationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     members?: boolean | ConversationCountOutputTypeCountMembersArgs
     messages?: boolean | ConversationCountOutputTypeCountMessagesArgs
+    callLogs?: boolean | ConversationCountOutputTypeCountCallLogsArgs
   }
 
   // Custom InputTypes
@@ -1474,6 +1577,13 @@ export namespace Prisma {
    */
   export type ConversationCountOutputTypeCountMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: MessageWhereInput
+  }
+
+  /**
+   * ConversationCountOutputType without action
+   */
+  export type ConversationCountOutputTypeCountCallLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CallLogWhereInput
   }
 
 
@@ -1738,6 +1848,8 @@ export namespace Prisma {
     messages?: boolean | usetime$messagesArgs<ExtArgs>
     conversationMembers?: boolean | usetime$conversationMembersArgs<ExtArgs>
     reactions?: boolean | usetime$reactionsArgs<ExtArgs>
+    callsInitiated?: boolean | usetime$callsInitiatedArgs<ExtArgs>
+    callsReceived?: boolean | usetime$callsReceivedArgs<ExtArgs>
     _count?: boolean | UsetimeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["usetime"]>
 
@@ -1760,6 +1872,8 @@ export namespace Prisma {
     messages?: boolean | usetime$messagesArgs<ExtArgs>
     conversationMembers?: boolean | usetime$conversationMembersArgs<ExtArgs>
     reactions?: boolean | usetime$reactionsArgs<ExtArgs>
+    callsInitiated?: boolean | usetime$callsInitiatedArgs<ExtArgs>
+    callsReceived?: boolean | usetime$callsReceivedArgs<ExtArgs>
     _count?: boolean | UsetimeCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -1770,6 +1884,8 @@ export namespace Prisma {
       messages: Prisma.$MessagePayload<ExtArgs>[]
       conversationMembers: Prisma.$ConversationMemberPayload<ExtArgs>[]
       reactions: Prisma.$ReactionPayload<ExtArgs>[]
+      callsInitiated: Prisma.$CallLogPayload<ExtArgs>[]
+      callsReceived: Prisma.$CallLogPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -2124,6 +2240,8 @@ export namespace Prisma {
     messages<T extends usetime$messagesArgs<ExtArgs> = {}>(args?: Subset<T, usetime$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     conversationMembers<T extends usetime$conversationMembersArgs<ExtArgs> = {}>(args?: Subset<T, usetime$conversationMembersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConversationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     reactions<T extends usetime$reactionsArgs<ExtArgs> = {}>(args?: Subset<T, usetime$reactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    callsInitiated<T extends usetime$callsInitiatedArgs<ExtArgs> = {}>(args?: Subset<T, usetime$callsInitiatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    callsReceived<T extends usetime$callsReceivedArgs<ExtArgs> = {}>(args?: Subset<T, usetime$callsReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2602,6 +2720,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ReactionScalarFieldEnum | ReactionScalarFieldEnum[]
+  }
+
+  /**
+   * usetime.callsInitiated
+   */
+  export type usetime$callsInitiatedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    where?: CallLogWhereInput
+    orderBy?: CallLogOrderByWithRelationInput | CallLogOrderByWithRelationInput[]
+    cursor?: CallLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CallLogScalarFieldEnum | CallLogScalarFieldEnum[]
+  }
+
+  /**
+   * usetime.callsReceived
+   */
+  export type usetime$callsReceivedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    where?: CallLogWhereInput
+    orderBy?: CallLogOrderByWithRelationInput | CallLogOrderByWithRelationInput[]
+    cursor?: CallLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CallLogScalarFieldEnum | CallLogScalarFieldEnum[]
   }
 
   /**
@@ -4716,6 +4882,7 @@ export namespace Prisma {
     updatedAt?: boolean
     members?: boolean | Conversation$membersArgs<ExtArgs>
     messages?: boolean | Conversation$messagesArgs<ExtArgs>
+    callLogs?: boolean | Conversation$callLogsArgs<ExtArgs>
     _count?: boolean | ConversationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["conversation"]>
 
@@ -4733,6 +4900,7 @@ export namespace Prisma {
   export type ConversationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     members?: boolean | Conversation$membersArgs<ExtArgs>
     messages?: boolean | Conversation$messagesArgs<ExtArgs>
+    callLogs?: boolean | Conversation$callLogsArgs<ExtArgs>
     _count?: boolean | ConversationCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -4741,6 +4909,7 @@ export namespace Prisma {
     objects: {
       members: Prisma.$ConversationMemberPayload<ExtArgs>[]
       messages: Prisma.$MessagePayload<ExtArgs>[]
+      callLogs: Prisma.$CallLogPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -5090,6 +5259,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     members<T extends Conversation$membersArgs<ExtArgs> = {}>(args?: Subset<T, Conversation$membersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConversationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     messages<T extends Conversation$messagesArgs<ExtArgs> = {}>(args?: Subset<T, Conversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    callLogs<T extends Conversation$callLogsArgs<ExtArgs> = {}>(args?: Subset<T, Conversation$callLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5517,6 +5687,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: MessageScalarFieldEnum | MessageScalarFieldEnum[]
+  }
+
+  /**
+   * Conversation.callLogs
+   */
+  export type Conversation$callLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    where?: CallLogWhereInput
+    orderBy?: CallLogOrderByWithRelationInput | CallLogOrderByWithRelationInput[]
+    cursor?: CallLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CallLogScalarFieldEnum | CallLogScalarFieldEnum[]
   }
 
   /**
@@ -8509,6 +8703,1072 @@ export namespace Prisma {
 
 
   /**
+   * Model CallLog
+   */
+
+  export type AggregateCallLog = {
+    _count: CallLogCountAggregateOutputType | null
+    _avg: CallLogAvgAggregateOutputType | null
+    _sum: CallLogSumAggregateOutputType | null
+    _min: CallLogMinAggregateOutputType | null
+    _max: CallLogMaxAggregateOutputType | null
+  }
+
+  export type CallLogAvgAggregateOutputType = {
+    id: number | null
+    conversationId: number | null
+    callerId: number | null
+    receiverId: number | null
+    duration: number | null
+  }
+
+  export type CallLogSumAggregateOutputType = {
+    id: number | null
+    conversationId: number | null
+    callerId: number | null
+    receiverId: number | null
+    duration: number | null
+  }
+
+  export type CallLogMinAggregateOutputType = {
+    id: number | null
+    conversationId: number | null
+    callerId: number | null
+    receiverId: number | null
+    callType: string | null
+    status: string | null
+    startedAt: Date | null
+    endedAt: Date | null
+    duration: number | null
+    createdAt: Date | null
+  }
+
+  export type CallLogMaxAggregateOutputType = {
+    id: number | null
+    conversationId: number | null
+    callerId: number | null
+    receiverId: number | null
+    callType: string | null
+    status: string | null
+    startedAt: Date | null
+    endedAt: Date | null
+    duration: number | null
+    createdAt: Date | null
+  }
+
+  export type CallLogCountAggregateOutputType = {
+    id: number
+    conversationId: number
+    callerId: number
+    receiverId: number
+    callType: number
+    status: number
+    startedAt: number
+    endedAt: number
+    duration: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type CallLogAvgAggregateInputType = {
+    id?: true
+    conversationId?: true
+    callerId?: true
+    receiverId?: true
+    duration?: true
+  }
+
+  export type CallLogSumAggregateInputType = {
+    id?: true
+    conversationId?: true
+    callerId?: true
+    receiverId?: true
+    duration?: true
+  }
+
+  export type CallLogMinAggregateInputType = {
+    id?: true
+    conversationId?: true
+    callerId?: true
+    receiverId?: true
+    callType?: true
+    status?: true
+    startedAt?: true
+    endedAt?: true
+    duration?: true
+    createdAt?: true
+  }
+
+  export type CallLogMaxAggregateInputType = {
+    id?: true
+    conversationId?: true
+    callerId?: true
+    receiverId?: true
+    callType?: true
+    status?: true
+    startedAt?: true
+    endedAt?: true
+    duration?: true
+    createdAt?: true
+  }
+
+  export type CallLogCountAggregateInputType = {
+    id?: true
+    conversationId?: true
+    callerId?: true
+    receiverId?: true
+    callType?: true
+    status?: true
+    startedAt?: true
+    endedAt?: true
+    duration?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type CallLogAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CallLog to aggregate.
+     */
+    where?: CallLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CallLogs to fetch.
+     */
+    orderBy?: CallLogOrderByWithRelationInput | CallLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CallLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CallLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CallLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CallLogs
+    **/
+    _count?: true | CallLogCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CallLogAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CallLogSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CallLogMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CallLogMaxAggregateInputType
+  }
+
+  export type GetCallLogAggregateType<T extends CallLogAggregateArgs> = {
+        [P in keyof T & keyof AggregateCallLog]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCallLog[P]>
+      : GetScalarType<T[P], AggregateCallLog[P]>
+  }
+
+
+
+
+  export type CallLogGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CallLogWhereInput
+    orderBy?: CallLogOrderByWithAggregationInput | CallLogOrderByWithAggregationInput[]
+    by: CallLogScalarFieldEnum[] | CallLogScalarFieldEnum
+    having?: CallLogScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CallLogCountAggregateInputType | true
+    _avg?: CallLogAvgAggregateInputType
+    _sum?: CallLogSumAggregateInputType
+    _min?: CallLogMinAggregateInputType
+    _max?: CallLogMaxAggregateInputType
+  }
+
+  export type CallLogGroupByOutputType = {
+    id: number
+    conversationId: number
+    callerId: number
+    receiverId: number | null
+    callType: string
+    status: string
+    startedAt: Date | null
+    endedAt: Date | null
+    duration: number
+    createdAt: Date
+    _count: CallLogCountAggregateOutputType | null
+    _avg: CallLogAvgAggregateOutputType | null
+    _sum: CallLogSumAggregateOutputType | null
+    _min: CallLogMinAggregateOutputType | null
+    _max: CallLogMaxAggregateOutputType | null
+  }
+
+  type GetCallLogGroupByPayload<T extends CallLogGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CallLogGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CallLogGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CallLogGroupByOutputType[P]>
+            : GetScalarType<T[P], CallLogGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CallLogSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    conversationId?: boolean
+    callerId?: boolean
+    receiverId?: boolean
+    callType?: boolean
+    status?: boolean
+    startedAt?: boolean
+    endedAt?: boolean
+    duration?: boolean
+    createdAt?: boolean
+    conversation?: boolean | ConversationDefaultArgs<ExtArgs>
+    caller?: boolean | usetimeDefaultArgs<ExtArgs>
+    receiver?: boolean | CallLog$receiverArgs<ExtArgs>
+  }, ExtArgs["result"]["callLog"]>
+
+
+
+  export type CallLogSelectScalar = {
+    id?: boolean
+    conversationId?: boolean
+    callerId?: boolean
+    receiverId?: boolean
+    callType?: boolean
+    status?: boolean
+    startedAt?: boolean
+    endedAt?: boolean
+    duration?: boolean
+    createdAt?: boolean
+  }
+
+  export type CallLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "conversationId" | "callerId" | "receiverId" | "callType" | "status" | "startedAt" | "endedAt" | "duration" | "createdAt", ExtArgs["result"]["callLog"]>
+  export type CallLogInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    conversation?: boolean | ConversationDefaultArgs<ExtArgs>
+    caller?: boolean | usetimeDefaultArgs<ExtArgs>
+    receiver?: boolean | CallLog$receiverArgs<ExtArgs>
+  }
+
+  export type $CallLogPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CallLog"
+    objects: {
+      conversation: Prisma.$ConversationPayload<ExtArgs>
+      caller: Prisma.$usetimePayload<ExtArgs>
+      receiver: Prisma.$usetimePayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      conversationId: number
+      callerId: number
+      receiverId: number | null
+      callType: string
+      status: string
+      startedAt: Date | null
+      endedAt: Date | null
+      duration: number
+      createdAt: Date
+    }, ExtArgs["result"]["callLog"]>
+    composites: {}
+  }
+
+  type CallLogGetPayload<S extends boolean | null | undefined | CallLogDefaultArgs> = $Result.GetResult<Prisma.$CallLogPayload, S>
+
+  type CallLogCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CallLogFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CallLogCountAggregateInputType | true
+    }
+
+  export interface CallLogDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CallLog'], meta: { name: 'CallLog' } }
+    /**
+     * Find zero or one CallLog that matches the filter.
+     * @param {CallLogFindUniqueArgs} args - Arguments to find a CallLog
+     * @example
+     * // Get one CallLog
+     * const callLog = await prisma.callLog.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CallLogFindUniqueArgs>(args: SelectSubset<T, CallLogFindUniqueArgs<ExtArgs>>): Prisma__CallLogClient<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CallLog that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CallLogFindUniqueOrThrowArgs} args - Arguments to find a CallLog
+     * @example
+     * // Get one CallLog
+     * const callLog = await prisma.callLog.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CallLogFindUniqueOrThrowArgs>(args: SelectSubset<T, CallLogFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CallLogClient<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CallLog that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CallLogFindFirstArgs} args - Arguments to find a CallLog
+     * @example
+     * // Get one CallLog
+     * const callLog = await prisma.callLog.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CallLogFindFirstArgs>(args?: SelectSubset<T, CallLogFindFirstArgs<ExtArgs>>): Prisma__CallLogClient<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CallLog that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CallLogFindFirstOrThrowArgs} args - Arguments to find a CallLog
+     * @example
+     * // Get one CallLog
+     * const callLog = await prisma.callLog.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CallLogFindFirstOrThrowArgs>(args?: SelectSubset<T, CallLogFindFirstOrThrowArgs<ExtArgs>>): Prisma__CallLogClient<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CallLogs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CallLogFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CallLogs
+     * const callLogs = await prisma.callLog.findMany()
+     * 
+     * // Get first 10 CallLogs
+     * const callLogs = await prisma.callLog.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const callLogWithIdOnly = await prisma.callLog.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CallLogFindManyArgs>(args?: SelectSubset<T, CallLogFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CallLog.
+     * @param {CallLogCreateArgs} args - Arguments to create a CallLog.
+     * @example
+     * // Create one CallLog
+     * const CallLog = await prisma.callLog.create({
+     *   data: {
+     *     // ... data to create a CallLog
+     *   }
+     * })
+     * 
+     */
+    create<T extends CallLogCreateArgs>(args: SelectSubset<T, CallLogCreateArgs<ExtArgs>>): Prisma__CallLogClient<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CallLogs.
+     * @param {CallLogCreateManyArgs} args - Arguments to create many CallLogs.
+     * @example
+     * // Create many CallLogs
+     * const callLog = await prisma.callLog.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CallLogCreateManyArgs>(args?: SelectSubset<T, CallLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a CallLog.
+     * @param {CallLogDeleteArgs} args - Arguments to delete one CallLog.
+     * @example
+     * // Delete one CallLog
+     * const CallLog = await prisma.callLog.delete({
+     *   where: {
+     *     // ... filter to delete one CallLog
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CallLogDeleteArgs>(args: SelectSubset<T, CallLogDeleteArgs<ExtArgs>>): Prisma__CallLogClient<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CallLog.
+     * @param {CallLogUpdateArgs} args - Arguments to update one CallLog.
+     * @example
+     * // Update one CallLog
+     * const callLog = await prisma.callLog.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CallLogUpdateArgs>(args: SelectSubset<T, CallLogUpdateArgs<ExtArgs>>): Prisma__CallLogClient<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CallLogs.
+     * @param {CallLogDeleteManyArgs} args - Arguments to filter CallLogs to delete.
+     * @example
+     * // Delete a few CallLogs
+     * const { count } = await prisma.callLog.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CallLogDeleteManyArgs>(args?: SelectSubset<T, CallLogDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CallLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CallLogUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CallLogs
+     * const callLog = await prisma.callLog.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CallLogUpdateManyArgs>(args: SelectSubset<T, CallLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one CallLog.
+     * @param {CallLogUpsertArgs} args - Arguments to update or create a CallLog.
+     * @example
+     * // Update or create a CallLog
+     * const callLog = await prisma.callLog.upsert({
+     *   create: {
+     *     // ... data to create a CallLog
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CallLog we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CallLogUpsertArgs>(args: SelectSubset<T, CallLogUpsertArgs<ExtArgs>>): Prisma__CallLogClient<$Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CallLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CallLogCountArgs} args - Arguments to filter CallLogs to count.
+     * @example
+     * // Count the number of CallLogs
+     * const count = await prisma.callLog.count({
+     *   where: {
+     *     // ... the filter for the CallLogs we want to count
+     *   }
+     * })
+    **/
+    count<T extends CallLogCountArgs>(
+      args?: Subset<T, CallLogCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CallLogCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CallLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CallLogAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CallLogAggregateArgs>(args: Subset<T, CallLogAggregateArgs>): Prisma.PrismaPromise<GetCallLogAggregateType<T>>
+
+    /**
+     * Group by CallLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CallLogGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CallLogGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CallLogGroupByArgs['orderBy'] }
+        : { orderBy?: CallLogGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CallLogGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCallLogGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CallLog model
+   */
+  readonly fields: CallLogFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CallLog.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CallLogClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    conversation<T extends ConversationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ConversationDefaultArgs<ExtArgs>>): Prisma__ConversationClient<$Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    caller<T extends usetimeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, usetimeDefaultArgs<ExtArgs>>): Prisma__usetimeClient<$Result.GetResult<Prisma.$usetimePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    receiver<T extends CallLog$receiverArgs<ExtArgs> = {}>(args?: Subset<T, CallLog$receiverArgs<ExtArgs>>): Prisma__usetimeClient<$Result.GetResult<Prisma.$usetimePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CallLog model
+   */
+  interface CallLogFieldRefs {
+    readonly id: FieldRef<"CallLog", 'Int'>
+    readonly conversationId: FieldRef<"CallLog", 'Int'>
+    readonly callerId: FieldRef<"CallLog", 'Int'>
+    readonly receiverId: FieldRef<"CallLog", 'Int'>
+    readonly callType: FieldRef<"CallLog", 'String'>
+    readonly status: FieldRef<"CallLog", 'String'>
+    readonly startedAt: FieldRef<"CallLog", 'DateTime'>
+    readonly endedAt: FieldRef<"CallLog", 'DateTime'>
+    readonly duration: FieldRef<"CallLog", 'Int'>
+    readonly createdAt: FieldRef<"CallLog", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CallLog findUnique
+   */
+  export type CallLogFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    /**
+     * Filter, which CallLog to fetch.
+     */
+    where: CallLogWhereUniqueInput
+  }
+
+  /**
+   * CallLog findUniqueOrThrow
+   */
+  export type CallLogFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    /**
+     * Filter, which CallLog to fetch.
+     */
+    where: CallLogWhereUniqueInput
+  }
+
+  /**
+   * CallLog findFirst
+   */
+  export type CallLogFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    /**
+     * Filter, which CallLog to fetch.
+     */
+    where?: CallLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CallLogs to fetch.
+     */
+    orderBy?: CallLogOrderByWithRelationInput | CallLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CallLogs.
+     */
+    cursor?: CallLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CallLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CallLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CallLogs.
+     */
+    distinct?: CallLogScalarFieldEnum | CallLogScalarFieldEnum[]
+  }
+
+  /**
+   * CallLog findFirstOrThrow
+   */
+  export type CallLogFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    /**
+     * Filter, which CallLog to fetch.
+     */
+    where?: CallLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CallLogs to fetch.
+     */
+    orderBy?: CallLogOrderByWithRelationInput | CallLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CallLogs.
+     */
+    cursor?: CallLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CallLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CallLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CallLogs.
+     */
+    distinct?: CallLogScalarFieldEnum | CallLogScalarFieldEnum[]
+  }
+
+  /**
+   * CallLog findMany
+   */
+  export type CallLogFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    /**
+     * Filter, which CallLogs to fetch.
+     */
+    where?: CallLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CallLogs to fetch.
+     */
+    orderBy?: CallLogOrderByWithRelationInput | CallLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CallLogs.
+     */
+    cursor?: CallLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CallLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CallLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CallLogs.
+     */
+    distinct?: CallLogScalarFieldEnum | CallLogScalarFieldEnum[]
+  }
+
+  /**
+   * CallLog create
+   */
+  export type CallLogCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CallLog.
+     */
+    data: XOR<CallLogCreateInput, CallLogUncheckedCreateInput>
+  }
+
+  /**
+   * CallLog createMany
+   */
+  export type CallLogCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CallLogs.
+     */
+    data: CallLogCreateManyInput | CallLogCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CallLog update
+   */
+  export type CallLogUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CallLog.
+     */
+    data: XOR<CallLogUpdateInput, CallLogUncheckedUpdateInput>
+    /**
+     * Choose, which CallLog to update.
+     */
+    where: CallLogWhereUniqueInput
+  }
+
+  /**
+   * CallLog updateMany
+   */
+  export type CallLogUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CallLogs.
+     */
+    data: XOR<CallLogUpdateManyMutationInput, CallLogUncheckedUpdateManyInput>
+    /**
+     * Filter which CallLogs to update
+     */
+    where?: CallLogWhereInput
+    /**
+     * Limit how many CallLogs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CallLog upsert
+   */
+  export type CallLogUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CallLog to update in case it exists.
+     */
+    where: CallLogWhereUniqueInput
+    /**
+     * In case the CallLog found by the `where` argument doesn't exist, create a new CallLog with this data.
+     */
+    create: XOR<CallLogCreateInput, CallLogUncheckedCreateInput>
+    /**
+     * In case the CallLog was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CallLogUpdateInput, CallLogUncheckedUpdateInput>
+  }
+
+  /**
+   * CallLog delete
+   */
+  export type CallLogDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+    /**
+     * Filter which CallLog to delete.
+     */
+    where: CallLogWhereUniqueInput
+  }
+
+  /**
+   * CallLog deleteMany
+   */
+  export type CallLogDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CallLogs to delete
+     */
+    where?: CallLogWhereInput
+    /**
+     * Limit how many CallLogs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CallLog.receiver
+   */
+  export type CallLog$receiverArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the usetime
+     */
+    select?: usetimeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the usetime
+     */
+    omit?: usetimeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: usetimeInclude<ExtArgs> | null
+    where?: usetimeWhereInput
+  }
+
+  /**
+   * CallLog without action
+   */
+  export type CallLogDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CallLog
+     */
+    select?: CallLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CallLog
+     */
+    omit?: CallLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CallLogInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -8602,6 +9862,22 @@ export namespace Prisma {
   export type ReactionScalarFieldEnum = (typeof ReactionScalarFieldEnum)[keyof typeof ReactionScalarFieldEnum]
 
 
+  export const CallLogScalarFieldEnum: {
+    id: 'id',
+    conversationId: 'conversationId',
+    callerId: 'callerId',
+    receiverId: 'receiverId',
+    callType: 'callType',
+    status: 'status',
+    startedAt: 'startedAt',
+    endedAt: 'endedAt',
+    duration: 'duration',
+    createdAt: 'createdAt'
+  };
+
+  export type CallLogScalarFieldEnum = (typeof CallLogScalarFieldEnum)[keyof typeof CallLogScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -8664,6 +9940,14 @@ export namespace Prisma {
   export type ReactionOrderByRelevanceFieldEnum = (typeof ReactionOrderByRelevanceFieldEnum)[keyof typeof ReactionOrderByRelevanceFieldEnum]
 
 
+  export const CallLogOrderByRelevanceFieldEnum: {
+    callType: 'callType',
+    status: 'status'
+  };
+
+  export type CallLogOrderByRelevanceFieldEnum = (typeof CallLogOrderByRelevanceFieldEnum)[keyof typeof CallLogOrderByRelevanceFieldEnum]
+
+
   /**
    * Field references
    */
@@ -8723,6 +10007,8 @@ export namespace Prisma {
     messages?: MessageListRelationFilter
     conversationMembers?: ConversationMemberListRelationFilter
     reactions?: ReactionListRelationFilter
+    callsInitiated?: CallLogListRelationFilter
+    callsReceived?: CallLogListRelationFilter
   }
 
   export type usetimeOrderByWithRelationInput = {
@@ -8738,6 +10024,8 @@ export namespace Prisma {
     messages?: MessageOrderByRelationAggregateInput
     conversationMembers?: ConversationMemberOrderByRelationAggregateInput
     reactions?: ReactionOrderByRelationAggregateInput
+    callsInitiated?: CallLogOrderByRelationAggregateInput
+    callsReceived?: CallLogOrderByRelationAggregateInput
     _relevance?: usetimeOrderByRelevanceInput
   }
 
@@ -8757,6 +10045,8 @@ export namespace Prisma {
     messages?: MessageListRelationFilter
     conversationMembers?: ConversationMemberListRelationFilter
     reactions?: ReactionListRelationFilter
+    callsInitiated?: CallLogListRelationFilter
+    callsReceived?: CallLogListRelationFilter
   }, "id" | "email">
 
   export type usetimeOrderByWithAggregationInput = {
@@ -8913,6 +10203,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Conversation"> | Date | string
     members?: ConversationMemberListRelationFilter
     messages?: MessageListRelationFilter
+    callLogs?: CallLogListRelationFilter
   }
 
   export type ConversationOrderByWithRelationInput = {
@@ -8923,6 +10214,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     members?: ConversationMemberOrderByRelationAggregateInput
     messages?: MessageOrderByRelationAggregateInput
+    callLogs?: CallLogOrderByRelationAggregateInput
     _relevance?: ConversationOrderByRelevanceInput
   }
 
@@ -8937,6 +10229,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Conversation"> | Date | string
     members?: ConversationMemberListRelationFilter
     messages?: MessageListRelationFilter
+    callLogs?: CallLogListRelationFilter
   }, "id">
 
   export type ConversationOrderByWithAggregationInput = {
@@ -9150,6 +10443,95 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Reaction"> | Date | string
   }
 
+  export type CallLogWhereInput = {
+    AND?: CallLogWhereInput | CallLogWhereInput[]
+    OR?: CallLogWhereInput[]
+    NOT?: CallLogWhereInput | CallLogWhereInput[]
+    id?: IntFilter<"CallLog"> | number
+    conversationId?: IntFilter<"CallLog"> | number
+    callerId?: IntFilter<"CallLog"> | number
+    receiverId?: IntNullableFilter<"CallLog"> | number | null
+    callType?: StringFilter<"CallLog"> | string
+    status?: StringFilter<"CallLog"> | string
+    startedAt?: DateTimeNullableFilter<"CallLog"> | Date | string | null
+    endedAt?: DateTimeNullableFilter<"CallLog"> | Date | string | null
+    duration?: IntFilter<"CallLog"> | number
+    createdAt?: DateTimeFilter<"CallLog"> | Date | string
+    conversation?: XOR<ConversationScalarRelationFilter, ConversationWhereInput>
+    caller?: XOR<UsetimeScalarRelationFilter, usetimeWhereInput>
+    receiver?: XOR<UsetimeNullableScalarRelationFilter, usetimeWhereInput> | null
+  }
+
+  export type CallLogOrderByWithRelationInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    callerId?: SortOrder
+    receiverId?: SortOrderInput | SortOrder
+    callType?: SortOrder
+    status?: SortOrder
+    startedAt?: SortOrderInput | SortOrder
+    endedAt?: SortOrderInput | SortOrder
+    duration?: SortOrder
+    createdAt?: SortOrder
+    conversation?: ConversationOrderByWithRelationInput
+    caller?: usetimeOrderByWithRelationInput
+    receiver?: usetimeOrderByWithRelationInput
+    _relevance?: CallLogOrderByRelevanceInput
+  }
+
+  export type CallLogWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: CallLogWhereInput | CallLogWhereInput[]
+    OR?: CallLogWhereInput[]
+    NOT?: CallLogWhereInput | CallLogWhereInput[]
+    conversationId?: IntFilter<"CallLog"> | number
+    callerId?: IntFilter<"CallLog"> | number
+    receiverId?: IntNullableFilter<"CallLog"> | number | null
+    callType?: StringFilter<"CallLog"> | string
+    status?: StringFilter<"CallLog"> | string
+    startedAt?: DateTimeNullableFilter<"CallLog"> | Date | string | null
+    endedAt?: DateTimeNullableFilter<"CallLog"> | Date | string | null
+    duration?: IntFilter<"CallLog"> | number
+    createdAt?: DateTimeFilter<"CallLog"> | Date | string
+    conversation?: XOR<ConversationScalarRelationFilter, ConversationWhereInput>
+    caller?: XOR<UsetimeScalarRelationFilter, usetimeWhereInput>
+    receiver?: XOR<UsetimeNullableScalarRelationFilter, usetimeWhereInput> | null
+  }, "id">
+
+  export type CallLogOrderByWithAggregationInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    callerId?: SortOrder
+    receiverId?: SortOrderInput | SortOrder
+    callType?: SortOrder
+    status?: SortOrder
+    startedAt?: SortOrderInput | SortOrder
+    endedAt?: SortOrderInput | SortOrder
+    duration?: SortOrder
+    createdAt?: SortOrder
+    _count?: CallLogCountOrderByAggregateInput
+    _avg?: CallLogAvgOrderByAggregateInput
+    _max?: CallLogMaxOrderByAggregateInput
+    _min?: CallLogMinOrderByAggregateInput
+    _sum?: CallLogSumOrderByAggregateInput
+  }
+
+  export type CallLogScalarWhereWithAggregatesInput = {
+    AND?: CallLogScalarWhereWithAggregatesInput | CallLogScalarWhereWithAggregatesInput[]
+    OR?: CallLogScalarWhereWithAggregatesInput[]
+    NOT?: CallLogScalarWhereWithAggregatesInput | CallLogScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"CallLog"> | number
+    conversationId?: IntWithAggregatesFilter<"CallLog"> | number
+    callerId?: IntWithAggregatesFilter<"CallLog"> | number
+    receiverId?: IntNullableWithAggregatesFilter<"CallLog"> | number | null
+    callType?: StringWithAggregatesFilter<"CallLog"> | string
+    status?: StringWithAggregatesFilter<"CallLog"> | string
+    startedAt?: DateTimeNullableWithAggregatesFilter<"CallLog"> | Date | string | null
+    endedAt?: DateTimeNullableWithAggregatesFilter<"CallLog"> | Date | string | null
+    duration?: IntWithAggregatesFilter<"CallLog"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"CallLog"> | Date | string
+  }
+
   export type usetimeCreateInput = {
     email: string
     usePassword: string
@@ -9162,6 +10544,8 @@ export namespace Prisma {
     messages?: MessageCreateNestedManyWithoutSenderInput
     conversationMembers?: ConversationMemberCreateNestedManyWithoutUserInput
     reactions?: ReactionCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogCreateNestedManyWithoutCallerInput
+    callsReceived?: CallLogCreateNestedManyWithoutReceiverInput
   }
 
   export type usetimeUncheckedCreateInput = {
@@ -9177,6 +10561,8 @@ export namespace Prisma {
     messages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     conversationMembers?: ConversationMemberUncheckedCreateNestedManyWithoutUserInput
     reactions?: ReactionUncheckedCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogUncheckedCreateNestedManyWithoutCallerInput
+    callsReceived?: CallLogUncheckedCreateNestedManyWithoutReceiverInput
   }
 
   export type usetimeUpdateInput = {
@@ -9191,6 +10577,8 @@ export namespace Prisma {
     messages?: MessageUpdateManyWithoutSenderNestedInput
     conversationMembers?: ConversationMemberUpdateManyWithoutUserNestedInput
     reactions?: ReactionUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallLogUpdateManyWithoutReceiverNestedInput
   }
 
   export type usetimeUncheckedUpdateInput = {
@@ -9206,6 +10594,8 @@ export namespace Prisma {
     messages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     conversationMembers?: ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
     reactions?: ReactionUncheckedUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUncheckedUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallLogUncheckedUpdateManyWithoutReceiverNestedInput
   }
 
   export type usetimeCreateManyInput = {
@@ -9352,6 +10742,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     members?: ConversationMemberCreateNestedManyWithoutConversationInput
     messages?: MessageCreateNestedManyWithoutConversationInput
+    callLogs?: CallLogCreateNestedManyWithoutConversationInput
   }
 
   export type ConversationUncheckedCreateInput = {
@@ -9362,6 +10753,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     members?: ConversationMemberUncheckedCreateNestedManyWithoutConversationInput
     messages?: MessageUncheckedCreateNestedManyWithoutConversationInput
+    callLogs?: CallLogUncheckedCreateNestedManyWithoutConversationInput
   }
 
   export type ConversationUpdateInput = {
@@ -9371,6 +10763,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     members?: ConversationMemberUpdateManyWithoutConversationNestedInput
     messages?: MessageUpdateManyWithoutConversationNestedInput
+    callLogs?: CallLogUpdateManyWithoutConversationNestedInput
   }
 
   export type ConversationUncheckedUpdateInput = {
@@ -9381,6 +10774,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     members?: ConversationMemberUncheckedUpdateManyWithoutConversationNestedInput
     messages?: MessageUncheckedUpdateManyWithoutConversationNestedInput
+    callLogs?: CallLogUncheckedUpdateManyWithoutConversationNestedInput
   }
 
   export type ConversationCreateManyInput = {
@@ -9563,6 +10957,91 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type CallLogCreateInput = {
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
+    createdAt?: Date | string
+    conversation: ConversationCreateNestedOneWithoutCallLogsInput
+    caller: usetimeCreateNestedOneWithoutCallsInitiatedInput
+    receiver?: usetimeCreateNestedOneWithoutCallsReceivedInput
+  }
+
+  export type CallLogUncheckedCreateInput = {
+    id?: number
+    conversationId: number
+    callerId: number
+    receiverId?: number | null
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
+    createdAt?: Date | string
+  }
+
+  export type CallLogUpdateInput = {
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    conversation?: ConversationUpdateOneRequiredWithoutCallLogsNestedInput
+    caller?: usetimeUpdateOneRequiredWithoutCallsInitiatedNestedInput
+    receiver?: usetimeUpdateOneWithoutCallsReceivedNestedInput
+  }
+
+  export type CallLogUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    conversationId?: IntFieldUpdateOperationsInput | number
+    callerId?: IntFieldUpdateOperationsInput | number
+    receiverId?: NullableIntFieldUpdateOperationsInput | number | null
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CallLogCreateManyInput = {
+    id?: number
+    conversationId: number
+    callerId: number
+    receiverId?: number | null
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
+    createdAt?: Date | string
+  }
+
+  export type CallLogUpdateManyMutationInput = {
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CallLogUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    conversationId?: IntFieldUpdateOperationsInput | number
+    callerId?: IntFieldUpdateOperationsInput | number
+    receiverId?: NullableIntFieldUpdateOperationsInput | number | null
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[]
@@ -9644,6 +11123,12 @@ export namespace Prisma {
     none?: ReactionWhereInput
   }
 
+  export type CallLogListRelationFilter = {
+    every?: CallLogWhereInput
+    some?: CallLogWhereInput
+    none?: CallLogWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -9662,6 +11147,10 @@ export namespace Prisma {
   }
 
   export type ReactionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type CallLogOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -10047,6 +11536,124 @@ export namespace Prisma {
     userId?: SortOrder
   }
 
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type UsetimeNullableScalarRelationFilter = {
+    is?: usetimeWhereInput | null
+    isNot?: usetimeWhereInput | null
+  }
+
+  export type CallLogOrderByRelevanceInput = {
+    fields: CallLogOrderByRelevanceFieldEnum | CallLogOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type CallLogCountOrderByAggregateInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    callerId?: SortOrder
+    receiverId?: SortOrder
+    callType?: SortOrder
+    status?: SortOrder
+    startedAt?: SortOrder
+    endedAt?: SortOrder
+    duration?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CallLogAvgOrderByAggregateInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    callerId?: SortOrder
+    receiverId?: SortOrder
+    duration?: SortOrder
+  }
+
+  export type CallLogMaxOrderByAggregateInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    callerId?: SortOrder
+    receiverId?: SortOrder
+    callType?: SortOrder
+    status?: SortOrder
+    startedAt?: SortOrder
+    endedAt?: SortOrder
+    duration?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CallLogMinOrderByAggregateInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    callerId?: SortOrder
+    receiverId?: SortOrder
+    callType?: SortOrder
+    status?: SortOrder
+    startedAt?: SortOrder
+    endedAt?: SortOrder
+    duration?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CallLogSumOrderByAggregateInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    callerId?: SortOrder
+    receiverId?: SortOrder
+    duration?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type refestokenCreateNestedManyWithoutUserInput = {
     create?: XOR<refestokenCreateWithoutUserInput, refestokenUncheckedCreateWithoutUserInput> | refestokenCreateWithoutUserInput[] | refestokenUncheckedCreateWithoutUserInput[]
     connectOrCreate?: refestokenCreateOrConnectWithoutUserInput | refestokenCreateOrConnectWithoutUserInput[]
@@ -10075,6 +11682,20 @@ export namespace Prisma {
     connect?: ReactionWhereUniqueInput | ReactionWhereUniqueInput[]
   }
 
+  export type CallLogCreateNestedManyWithoutCallerInput = {
+    create?: XOR<CallLogCreateWithoutCallerInput, CallLogUncheckedCreateWithoutCallerInput> | CallLogCreateWithoutCallerInput[] | CallLogUncheckedCreateWithoutCallerInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutCallerInput | CallLogCreateOrConnectWithoutCallerInput[]
+    createMany?: CallLogCreateManyCallerInputEnvelope
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+  }
+
+  export type CallLogCreateNestedManyWithoutReceiverInput = {
+    create?: XOR<CallLogCreateWithoutReceiverInput, CallLogUncheckedCreateWithoutReceiverInput> | CallLogCreateWithoutReceiverInput[] | CallLogUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutReceiverInput | CallLogCreateOrConnectWithoutReceiverInput[]
+    createMany?: CallLogCreateManyReceiverInputEnvelope
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+  }
+
   export type refestokenUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<refestokenCreateWithoutUserInput, refestokenUncheckedCreateWithoutUserInput> | refestokenCreateWithoutUserInput[] | refestokenUncheckedCreateWithoutUserInput[]
     connectOrCreate?: refestokenCreateOrConnectWithoutUserInput | refestokenCreateOrConnectWithoutUserInput[]
@@ -10101,6 +11722,20 @@ export namespace Prisma {
     connectOrCreate?: ReactionCreateOrConnectWithoutUserInput | ReactionCreateOrConnectWithoutUserInput[]
     createMany?: ReactionCreateManyUserInputEnvelope
     connect?: ReactionWhereUniqueInput | ReactionWhereUniqueInput[]
+  }
+
+  export type CallLogUncheckedCreateNestedManyWithoutCallerInput = {
+    create?: XOR<CallLogCreateWithoutCallerInput, CallLogUncheckedCreateWithoutCallerInput> | CallLogCreateWithoutCallerInput[] | CallLogUncheckedCreateWithoutCallerInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutCallerInput | CallLogCreateOrConnectWithoutCallerInput[]
+    createMany?: CallLogCreateManyCallerInputEnvelope
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+  }
+
+  export type CallLogUncheckedCreateNestedManyWithoutReceiverInput = {
+    create?: XOR<CallLogCreateWithoutReceiverInput, CallLogUncheckedCreateWithoutReceiverInput> | CallLogCreateWithoutReceiverInput[] | CallLogUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutReceiverInput | CallLogCreateOrConnectWithoutReceiverInput[]
+    createMany?: CallLogCreateManyReceiverInputEnvelope
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -10175,6 +11810,34 @@ export namespace Prisma {
     deleteMany?: ReactionScalarWhereInput | ReactionScalarWhereInput[]
   }
 
+  export type CallLogUpdateManyWithoutCallerNestedInput = {
+    create?: XOR<CallLogCreateWithoutCallerInput, CallLogUncheckedCreateWithoutCallerInput> | CallLogCreateWithoutCallerInput[] | CallLogUncheckedCreateWithoutCallerInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutCallerInput | CallLogCreateOrConnectWithoutCallerInput[]
+    upsert?: CallLogUpsertWithWhereUniqueWithoutCallerInput | CallLogUpsertWithWhereUniqueWithoutCallerInput[]
+    createMany?: CallLogCreateManyCallerInputEnvelope
+    set?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    disconnect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    delete?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    update?: CallLogUpdateWithWhereUniqueWithoutCallerInput | CallLogUpdateWithWhereUniqueWithoutCallerInput[]
+    updateMany?: CallLogUpdateManyWithWhereWithoutCallerInput | CallLogUpdateManyWithWhereWithoutCallerInput[]
+    deleteMany?: CallLogScalarWhereInput | CallLogScalarWhereInput[]
+  }
+
+  export type CallLogUpdateManyWithoutReceiverNestedInput = {
+    create?: XOR<CallLogCreateWithoutReceiverInput, CallLogUncheckedCreateWithoutReceiverInput> | CallLogCreateWithoutReceiverInput[] | CallLogUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutReceiverInput | CallLogCreateOrConnectWithoutReceiverInput[]
+    upsert?: CallLogUpsertWithWhereUniqueWithoutReceiverInput | CallLogUpsertWithWhereUniqueWithoutReceiverInput[]
+    createMany?: CallLogCreateManyReceiverInputEnvelope
+    set?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    disconnect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    delete?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    update?: CallLogUpdateWithWhereUniqueWithoutReceiverInput | CallLogUpdateWithWhereUniqueWithoutReceiverInput[]
+    updateMany?: CallLogUpdateManyWithWhereWithoutReceiverInput | CallLogUpdateManyWithWhereWithoutReceiverInput[]
+    deleteMany?: CallLogScalarWhereInput | CallLogScalarWhereInput[]
+  }
+
   export type IntFieldUpdateOperationsInput = {
     set?: number
     increment?: number
@@ -10239,6 +11902,34 @@ export namespace Prisma {
     deleteMany?: ReactionScalarWhereInput | ReactionScalarWhereInput[]
   }
 
+  export type CallLogUncheckedUpdateManyWithoutCallerNestedInput = {
+    create?: XOR<CallLogCreateWithoutCallerInput, CallLogUncheckedCreateWithoutCallerInput> | CallLogCreateWithoutCallerInput[] | CallLogUncheckedCreateWithoutCallerInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutCallerInput | CallLogCreateOrConnectWithoutCallerInput[]
+    upsert?: CallLogUpsertWithWhereUniqueWithoutCallerInput | CallLogUpsertWithWhereUniqueWithoutCallerInput[]
+    createMany?: CallLogCreateManyCallerInputEnvelope
+    set?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    disconnect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    delete?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    update?: CallLogUpdateWithWhereUniqueWithoutCallerInput | CallLogUpdateWithWhereUniqueWithoutCallerInput[]
+    updateMany?: CallLogUpdateManyWithWhereWithoutCallerInput | CallLogUpdateManyWithWhereWithoutCallerInput[]
+    deleteMany?: CallLogScalarWhereInput | CallLogScalarWhereInput[]
+  }
+
+  export type CallLogUncheckedUpdateManyWithoutReceiverNestedInput = {
+    create?: XOR<CallLogCreateWithoutReceiverInput, CallLogUncheckedCreateWithoutReceiverInput> | CallLogCreateWithoutReceiverInput[] | CallLogUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutReceiverInput | CallLogCreateOrConnectWithoutReceiverInput[]
+    upsert?: CallLogUpsertWithWhereUniqueWithoutReceiverInput | CallLogUpsertWithWhereUniqueWithoutReceiverInput[]
+    createMany?: CallLogCreateManyReceiverInputEnvelope
+    set?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    disconnect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    delete?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    update?: CallLogUpdateWithWhereUniqueWithoutReceiverInput | CallLogUpdateWithWhereUniqueWithoutReceiverInput[]
+    updateMany?: CallLogUpdateManyWithWhereWithoutReceiverInput | CallLogUpdateManyWithWhereWithoutReceiverInput[]
+    deleteMany?: CallLogScalarWhereInput | CallLogScalarWhereInput[]
+  }
+
   export type usetimeCreateNestedOneWithoutRefreshTokensInput = {
     create?: XOR<usetimeCreateWithoutRefreshTokensInput, usetimeUncheckedCreateWithoutRefreshTokensInput>
     connectOrCreate?: usetimeCreateOrConnectWithoutRefreshTokensInput
@@ -10267,6 +11958,13 @@ export namespace Prisma {
     connect?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
   }
 
+  export type CallLogCreateNestedManyWithoutConversationInput = {
+    create?: XOR<CallLogCreateWithoutConversationInput, CallLogUncheckedCreateWithoutConversationInput> | CallLogCreateWithoutConversationInput[] | CallLogUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutConversationInput | CallLogCreateOrConnectWithoutConversationInput[]
+    createMany?: CallLogCreateManyConversationInputEnvelope
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+  }
+
   export type ConversationMemberUncheckedCreateNestedManyWithoutConversationInput = {
     create?: XOR<ConversationMemberCreateWithoutConversationInput, ConversationMemberUncheckedCreateWithoutConversationInput> | ConversationMemberCreateWithoutConversationInput[] | ConversationMemberUncheckedCreateWithoutConversationInput[]
     connectOrCreate?: ConversationMemberCreateOrConnectWithoutConversationInput | ConversationMemberCreateOrConnectWithoutConversationInput[]
@@ -10279,6 +11977,13 @@ export namespace Prisma {
     connectOrCreate?: MessageCreateOrConnectWithoutConversationInput | MessageCreateOrConnectWithoutConversationInput[]
     createMany?: MessageCreateManyConversationInputEnvelope
     connect?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+  }
+
+  export type CallLogUncheckedCreateNestedManyWithoutConversationInput = {
+    create?: XOR<CallLogCreateWithoutConversationInput, CallLogUncheckedCreateWithoutConversationInput> | CallLogCreateWithoutConversationInput[] | CallLogUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutConversationInput | CallLogCreateOrConnectWithoutConversationInput[]
+    createMany?: CallLogCreateManyConversationInputEnvelope
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
   }
 
   export type ConversationMemberUpdateManyWithoutConversationNestedInput = {
@@ -10309,6 +12014,20 @@ export namespace Prisma {
     deleteMany?: MessageScalarWhereInput | MessageScalarWhereInput[]
   }
 
+  export type CallLogUpdateManyWithoutConversationNestedInput = {
+    create?: XOR<CallLogCreateWithoutConversationInput, CallLogUncheckedCreateWithoutConversationInput> | CallLogCreateWithoutConversationInput[] | CallLogUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutConversationInput | CallLogCreateOrConnectWithoutConversationInput[]
+    upsert?: CallLogUpsertWithWhereUniqueWithoutConversationInput | CallLogUpsertWithWhereUniqueWithoutConversationInput[]
+    createMany?: CallLogCreateManyConversationInputEnvelope
+    set?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    disconnect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    delete?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    update?: CallLogUpdateWithWhereUniqueWithoutConversationInput | CallLogUpdateWithWhereUniqueWithoutConversationInput[]
+    updateMany?: CallLogUpdateManyWithWhereWithoutConversationInput | CallLogUpdateManyWithWhereWithoutConversationInput[]
+    deleteMany?: CallLogScalarWhereInput | CallLogScalarWhereInput[]
+  }
+
   export type ConversationMemberUncheckedUpdateManyWithoutConversationNestedInput = {
     create?: XOR<ConversationMemberCreateWithoutConversationInput, ConversationMemberUncheckedCreateWithoutConversationInput> | ConversationMemberCreateWithoutConversationInput[] | ConversationMemberUncheckedCreateWithoutConversationInput[]
     connectOrCreate?: ConversationMemberCreateOrConnectWithoutConversationInput | ConversationMemberCreateOrConnectWithoutConversationInput[]
@@ -10335,6 +12054,20 @@ export namespace Prisma {
     update?: MessageUpdateWithWhereUniqueWithoutConversationInput | MessageUpdateWithWhereUniqueWithoutConversationInput[]
     updateMany?: MessageUpdateManyWithWhereWithoutConversationInput | MessageUpdateManyWithWhereWithoutConversationInput[]
     deleteMany?: MessageScalarWhereInput | MessageScalarWhereInput[]
+  }
+
+  export type CallLogUncheckedUpdateManyWithoutConversationNestedInput = {
+    create?: XOR<CallLogCreateWithoutConversationInput, CallLogUncheckedCreateWithoutConversationInput> | CallLogCreateWithoutConversationInput[] | CallLogUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: CallLogCreateOrConnectWithoutConversationInput | CallLogCreateOrConnectWithoutConversationInput[]
+    upsert?: CallLogUpsertWithWhereUniqueWithoutConversationInput | CallLogUpsertWithWhereUniqueWithoutConversationInput[]
+    createMany?: CallLogCreateManyConversationInputEnvelope
+    set?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    disconnect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    delete?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    connect?: CallLogWhereUniqueInput | CallLogWhereUniqueInput[]
+    update?: CallLogUpdateWithWhereUniqueWithoutConversationInput | CallLogUpdateWithWhereUniqueWithoutConversationInput[]
+    updateMany?: CallLogUpdateManyWithWhereWithoutConversationInput | CallLogUpdateManyWithWhereWithoutConversationInput[]
+    deleteMany?: CallLogScalarWhereInput | CallLogScalarWhereInput[]
   }
 
   export type ConversationCreateNestedOneWithoutMembersInput = {
@@ -10461,6 +12194,62 @@ export namespace Prisma {
     upsert?: usetimeUpsertWithoutReactionsInput
     connect?: usetimeWhereUniqueInput
     update?: XOR<XOR<usetimeUpdateToOneWithWhereWithoutReactionsInput, usetimeUpdateWithoutReactionsInput>, usetimeUncheckedUpdateWithoutReactionsInput>
+  }
+
+  export type ConversationCreateNestedOneWithoutCallLogsInput = {
+    create?: XOR<ConversationCreateWithoutCallLogsInput, ConversationUncheckedCreateWithoutCallLogsInput>
+    connectOrCreate?: ConversationCreateOrConnectWithoutCallLogsInput
+    connect?: ConversationWhereUniqueInput
+  }
+
+  export type usetimeCreateNestedOneWithoutCallsInitiatedInput = {
+    create?: XOR<usetimeCreateWithoutCallsInitiatedInput, usetimeUncheckedCreateWithoutCallsInitiatedInput>
+    connectOrCreate?: usetimeCreateOrConnectWithoutCallsInitiatedInput
+    connect?: usetimeWhereUniqueInput
+  }
+
+  export type usetimeCreateNestedOneWithoutCallsReceivedInput = {
+    create?: XOR<usetimeCreateWithoutCallsReceivedInput, usetimeUncheckedCreateWithoutCallsReceivedInput>
+    connectOrCreate?: usetimeCreateOrConnectWithoutCallsReceivedInput
+    connect?: usetimeWhereUniqueInput
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
+  export type ConversationUpdateOneRequiredWithoutCallLogsNestedInput = {
+    create?: XOR<ConversationCreateWithoutCallLogsInput, ConversationUncheckedCreateWithoutCallLogsInput>
+    connectOrCreate?: ConversationCreateOrConnectWithoutCallLogsInput
+    upsert?: ConversationUpsertWithoutCallLogsInput
+    connect?: ConversationWhereUniqueInput
+    update?: XOR<XOR<ConversationUpdateToOneWithWhereWithoutCallLogsInput, ConversationUpdateWithoutCallLogsInput>, ConversationUncheckedUpdateWithoutCallLogsInput>
+  }
+
+  export type usetimeUpdateOneRequiredWithoutCallsInitiatedNestedInput = {
+    create?: XOR<usetimeCreateWithoutCallsInitiatedInput, usetimeUncheckedCreateWithoutCallsInitiatedInput>
+    connectOrCreate?: usetimeCreateOrConnectWithoutCallsInitiatedInput
+    upsert?: usetimeUpsertWithoutCallsInitiatedInput
+    connect?: usetimeWhereUniqueInput
+    update?: XOR<XOR<usetimeUpdateToOneWithWhereWithoutCallsInitiatedInput, usetimeUpdateWithoutCallsInitiatedInput>, usetimeUncheckedUpdateWithoutCallsInitiatedInput>
+  }
+
+  export type usetimeUpdateOneWithoutCallsReceivedNestedInput = {
+    create?: XOR<usetimeCreateWithoutCallsReceivedInput, usetimeUncheckedCreateWithoutCallsReceivedInput>
+    connectOrCreate?: usetimeCreateOrConnectWithoutCallsReceivedInput
+    upsert?: usetimeUpsertWithoutCallsReceivedInput
+    disconnect?: usetimeWhereInput | boolean
+    delete?: usetimeWhereInput | boolean
+    connect?: usetimeWhereUniqueInput
+    update?: XOR<XOR<usetimeUpdateToOneWithWhereWithoutCallsReceivedInput, usetimeUpdateWithoutCallsReceivedInput>, usetimeUncheckedUpdateWithoutCallsReceivedInput>
+  }
+
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
   }
 
   export type NestedIntFilter<$PrismaModel = never> = {
@@ -10616,6 +12405,58 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type refestokenCreateWithoutUserInput = {
     token: string
     expiresAt: Date | string
@@ -10707,6 +12548,72 @@ export namespace Prisma {
 
   export type ReactionCreateManyUserInputEnvelope = {
     data: ReactionCreateManyUserInput | ReactionCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CallLogCreateWithoutCallerInput = {
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
+    createdAt?: Date | string
+    conversation: ConversationCreateNestedOneWithoutCallLogsInput
+    receiver?: usetimeCreateNestedOneWithoutCallsReceivedInput
+  }
+
+  export type CallLogUncheckedCreateWithoutCallerInput = {
+    id?: number
+    conversationId: number
+    receiverId?: number | null
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
+    createdAt?: Date | string
+  }
+
+  export type CallLogCreateOrConnectWithoutCallerInput = {
+    where: CallLogWhereUniqueInput
+    create: XOR<CallLogCreateWithoutCallerInput, CallLogUncheckedCreateWithoutCallerInput>
+  }
+
+  export type CallLogCreateManyCallerInputEnvelope = {
+    data: CallLogCreateManyCallerInput | CallLogCreateManyCallerInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CallLogCreateWithoutReceiverInput = {
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
+    createdAt?: Date | string
+    conversation: ConversationCreateNestedOneWithoutCallLogsInput
+    caller: usetimeCreateNestedOneWithoutCallsInitiatedInput
+  }
+
+  export type CallLogUncheckedCreateWithoutReceiverInput = {
+    id?: number
+    conversationId: number
+    callerId: number
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
+    createdAt?: Date | string
+  }
+
+  export type CallLogCreateOrConnectWithoutReceiverInput = {
+    where: CallLogWhereUniqueInput
+    create: XOR<CallLogCreateWithoutReceiverInput, CallLogUncheckedCreateWithoutReceiverInput>
+  }
+
+  export type CallLogCreateManyReceiverInputEnvelope = {
+    data: CallLogCreateManyReceiverInput | CallLogCreateManyReceiverInput[]
     skipDuplicates?: boolean
   }
 
@@ -10818,6 +12725,54 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Reaction"> | Date | string
   }
 
+  export type CallLogUpsertWithWhereUniqueWithoutCallerInput = {
+    where: CallLogWhereUniqueInput
+    update: XOR<CallLogUpdateWithoutCallerInput, CallLogUncheckedUpdateWithoutCallerInput>
+    create: XOR<CallLogCreateWithoutCallerInput, CallLogUncheckedCreateWithoutCallerInput>
+  }
+
+  export type CallLogUpdateWithWhereUniqueWithoutCallerInput = {
+    where: CallLogWhereUniqueInput
+    data: XOR<CallLogUpdateWithoutCallerInput, CallLogUncheckedUpdateWithoutCallerInput>
+  }
+
+  export type CallLogUpdateManyWithWhereWithoutCallerInput = {
+    where: CallLogScalarWhereInput
+    data: XOR<CallLogUpdateManyMutationInput, CallLogUncheckedUpdateManyWithoutCallerInput>
+  }
+
+  export type CallLogScalarWhereInput = {
+    AND?: CallLogScalarWhereInput | CallLogScalarWhereInput[]
+    OR?: CallLogScalarWhereInput[]
+    NOT?: CallLogScalarWhereInput | CallLogScalarWhereInput[]
+    id?: IntFilter<"CallLog"> | number
+    conversationId?: IntFilter<"CallLog"> | number
+    callerId?: IntFilter<"CallLog"> | number
+    receiverId?: IntNullableFilter<"CallLog"> | number | null
+    callType?: StringFilter<"CallLog"> | string
+    status?: StringFilter<"CallLog"> | string
+    startedAt?: DateTimeNullableFilter<"CallLog"> | Date | string | null
+    endedAt?: DateTimeNullableFilter<"CallLog"> | Date | string | null
+    duration?: IntFilter<"CallLog"> | number
+    createdAt?: DateTimeFilter<"CallLog"> | Date | string
+  }
+
+  export type CallLogUpsertWithWhereUniqueWithoutReceiverInput = {
+    where: CallLogWhereUniqueInput
+    update: XOR<CallLogUpdateWithoutReceiverInput, CallLogUncheckedUpdateWithoutReceiverInput>
+    create: XOR<CallLogCreateWithoutReceiverInput, CallLogUncheckedCreateWithoutReceiverInput>
+  }
+
+  export type CallLogUpdateWithWhereUniqueWithoutReceiverInput = {
+    where: CallLogWhereUniqueInput
+    data: XOR<CallLogUpdateWithoutReceiverInput, CallLogUncheckedUpdateWithoutReceiverInput>
+  }
+
+  export type CallLogUpdateManyWithWhereWithoutReceiverInput = {
+    where: CallLogScalarWhereInput
+    data: XOR<CallLogUpdateManyMutationInput, CallLogUncheckedUpdateManyWithoutReceiverInput>
+  }
+
   export type usetimeCreateWithoutRefreshTokensInput = {
     email: string
     usePassword: string
@@ -10829,6 +12784,8 @@ export namespace Prisma {
     messages?: MessageCreateNestedManyWithoutSenderInput
     conversationMembers?: ConversationMemberCreateNestedManyWithoutUserInput
     reactions?: ReactionCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogCreateNestedManyWithoutCallerInput
+    callsReceived?: CallLogCreateNestedManyWithoutReceiverInput
   }
 
   export type usetimeUncheckedCreateWithoutRefreshTokensInput = {
@@ -10843,6 +12800,8 @@ export namespace Prisma {
     messages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     conversationMembers?: ConversationMemberUncheckedCreateNestedManyWithoutUserInput
     reactions?: ReactionUncheckedCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogUncheckedCreateNestedManyWithoutCallerInput
+    callsReceived?: CallLogUncheckedCreateNestedManyWithoutReceiverInput
   }
 
   export type usetimeCreateOrConnectWithoutRefreshTokensInput = {
@@ -10872,6 +12831,8 @@ export namespace Prisma {
     messages?: MessageUpdateManyWithoutSenderNestedInput
     conversationMembers?: ConversationMemberUpdateManyWithoutUserNestedInput
     reactions?: ReactionUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallLogUpdateManyWithoutReceiverNestedInput
   }
 
   export type usetimeUncheckedUpdateWithoutRefreshTokensInput = {
@@ -10886,6 +12847,8 @@ export namespace Prisma {
     messages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     conversationMembers?: ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
     reactions?: ReactionUncheckedUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUncheckedUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallLogUncheckedUpdateManyWithoutReceiverNestedInput
   }
 
   export type ConversationMemberCreateWithoutConversationInput = {
@@ -10936,6 +12899,39 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type CallLogCreateWithoutConversationInput = {
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
+    createdAt?: Date | string
+    caller: usetimeCreateNestedOneWithoutCallsInitiatedInput
+    receiver?: usetimeCreateNestedOneWithoutCallsReceivedInput
+  }
+
+  export type CallLogUncheckedCreateWithoutConversationInput = {
+    id?: number
+    callerId: number
+    receiverId?: number | null
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
+    createdAt?: Date | string
+  }
+
+  export type CallLogCreateOrConnectWithoutConversationInput = {
+    where: CallLogWhereUniqueInput
+    create: XOR<CallLogCreateWithoutConversationInput, CallLogUncheckedCreateWithoutConversationInput>
+  }
+
+  export type CallLogCreateManyConversationInputEnvelope = {
+    data: CallLogCreateManyConversationInput | CallLogCreateManyConversationInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ConversationMemberUpsertWithWhereUniqueWithoutConversationInput = {
     where: ConversationMemberWhereUniqueInput
     update: XOR<ConversationMemberUpdateWithoutConversationInput, ConversationMemberUncheckedUpdateWithoutConversationInput>
@@ -10968,12 +12964,29 @@ export namespace Prisma {
     data: XOR<MessageUpdateManyMutationInput, MessageUncheckedUpdateManyWithoutConversationInput>
   }
 
+  export type CallLogUpsertWithWhereUniqueWithoutConversationInput = {
+    where: CallLogWhereUniqueInput
+    update: XOR<CallLogUpdateWithoutConversationInput, CallLogUncheckedUpdateWithoutConversationInput>
+    create: XOR<CallLogCreateWithoutConversationInput, CallLogUncheckedCreateWithoutConversationInput>
+  }
+
+  export type CallLogUpdateWithWhereUniqueWithoutConversationInput = {
+    where: CallLogWhereUniqueInput
+    data: XOR<CallLogUpdateWithoutConversationInput, CallLogUncheckedUpdateWithoutConversationInput>
+  }
+
+  export type CallLogUpdateManyWithWhereWithoutConversationInput = {
+    where: CallLogScalarWhereInput
+    data: XOR<CallLogUpdateManyMutationInput, CallLogUncheckedUpdateManyWithoutConversationInput>
+  }
+
   export type ConversationCreateWithoutMembersInput = {
     name?: string | null
     isGroup?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     messages?: MessageCreateNestedManyWithoutConversationInput
+    callLogs?: CallLogCreateNestedManyWithoutConversationInput
   }
 
   export type ConversationUncheckedCreateWithoutMembersInput = {
@@ -10983,6 +12996,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     messages?: MessageUncheckedCreateNestedManyWithoutConversationInput
+    callLogs?: CallLogUncheckedCreateNestedManyWithoutConversationInput
   }
 
   export type ConversationCreateOrConnectWithoutMembersInput = {
@@ -11001,6 +13015,8 @@ export namespace Prisma {
     refreshTokens?: refestokenCreateNestedManyWithoutUserInput
     messages?: MessageCreateNestedManyWithoutSenderInput
     reactions?: ReactionCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogCreateNestedManyWithoutCallerInput
+    callsReceived?: CallLogCreateNestedManyWithoutReceiverInput
   }
 
   export type usetimeUncheckedCreateWithoutConversationMembersInput = {
@@ -11015,6 +13031,8 @@ export namespace Prisma {
     refreshTokens?: refestokenUncheckedCreateNestedManyWithoutUserInput
     messages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     reactions?: ReactionUncheckedCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogUncheckedCreateNestedManyWithoutCallerInput
+    callsReceived?: CallLogUncheckedCreateNestedManyWithoutReceiverInput
   }
 
   export type usetimeCreateOrConnectWithoutConversationMembersInput = {
@@ -11039,6 +13057,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     messages?: MessageUpdateManyWithoutConversationNestedInput
+    callLogs?: CallLogUpdateManyWithoutConversationNestedInput
   }
 
   export type ConversationUncheckedUpdateWithoutMembersInput = {
@@ -11048,6 +13067,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     messages?: MessageUncheckedUpdateManyWithoutConversationNestedInput
+    callLogs?: CallLogUncheckedUpdateManyWithoutConversationNestedInput
   }
 
   export type usetimeUpsertWithoutConversationMembersInput = {
@@ -11072,6 +13092,8 @@ export namespace Prisma {
     refreshTokens?: refestokenUpdateManyWithoutUserNestedInput
     messages?: MessageUpdateManyWithoutSenderNestedInput
     reactions?: ReactionUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallLogUpdateManyWithoutReceiverNestedInput
   }
 
   export type usetimeUncheckedUpdateWithoutConversationMembersInput = {
@@ -11086,6 +13108,8 @@ export namespace Prisma {
     refreshTokens?: refestokenUncheckedUpdateManyWithoutUserNestedInput
     messages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     reactions?: ReactionUncheckedUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUncheckedUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallLogUncheckedUpdateManyWithoutReceiverNestedInput
   }
 
   export type usetimeCreateWithoutMessagesInput = {
@@ -11099,6 +13123,8 @@ export namespace Prisma {
     refreshTokens?: refestokenCreateNestedManyWithoutUserInput
     conversationMembers?: ConversationMemberCreateNestedManyWithoutUserInput
     reactions?: ReactionCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogCreateNestedManyWithoutCallerInput
+    callsReceived?: CallLogCreateNestedManyWithoutReceiverInput
   }
 
   export type usetimeUncheckedCreateWithoutMessagesInput = {
@@ -11113,6 +13139,8 @@ export namespace Prisma {
     refreshTokens?: refestokenUncheckedCreateNestedManyWithoutUserInput
     conversationMembers?: ConversationMemberUncheckedCreateNestedManyWithoutUserInput
     reactions?: ReactionUncheckedCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogUncheckedCreateNestedManyWithoutCallerInput
+    callsReceived?: CallLogUncheckedCreateNestedManyWithoutReceiverInput
   }
 
   export type usetimeCreateOrConnectWithoutMessagesInput = {
@@ -11126,6 +13154,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     members?: ConversationMemberCreateNestedManyWithoutConversationInput
+    callLogs?: CallLogCreateNestedManyWithoutConversationInput
   }
 
   export type ConversationUncheckedCreateWithoutMessagesInput = {
@@ -11135,6 +13164,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     members?: ConversationMemberUncheckedCreateNestedManyWithoutConversationInput
+    callLogs?: CallLogUncheckedCreateNestedManyWithoutConversationInput
   }
 
   export type ConversationCreateOrConnectWithoutMessagesInput = {
@@ -11187,6 +13217,8 @@ export namespace Prisma {
     refreshTokens?: refestokenUpdateManyWithoutUserNestedInput
     conversationMembers?: ConversationMemberUpdateManyWithoutUserNestedInput
     reactions?: ReactionUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallLogUpdateManyWithoutReceiverNestedInput
   }
 
   export type usetimeUncheckedUpdateWithoutMessagesInput = {
@@ -11201,6 +13233,8 @@ export namespace Prisma {
     refreshTokens?: refestokenUncheckedUpdateManyWithoutUserNestedInput
     conversationMembers?: ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
     reactions?: ReactionUncheckedUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUncheckedUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallLogUncheckedUpdateManyWithoutReceiverNestedInput
   }
 
   export type ConversationUpsertWithoutMessagesInput = {
@@ -11220,6 +13254,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     members?: ConversationMemberUpdateManyWithoutConversationNestedInput
+    callLogs?: CallLogUpdateManyWithoutConversationNestedInput
   }
 
   export type ConversationUncheckedUpdateWithoutMessagesInput = {
@@ -11229,6 +13264,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     members?: ConversationMemberUncheckedUpdateManyWithoutConversationNestedInput
+    callLogs?: CallLogUncheckedUpdateManyWithoutConversationNestedInput
   }
 
   export type ReactionUpsertWithWhereUniqueWithoutMessageInput = {
@@ -11280,6 +13316,8 @@ export namespace Prisma {
     refreshTokens?: refestokenCreateNestedManyWithoutUserInput
     messages?: MessageCreateNestedManyWithoutSenderInput
     conversationMembers?: ConversationMemberCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogCreateNestedManyWithoutCallerInput
+    callsReceived?: CallLogCreateNestedManyWithoutReceiverInput
   }
 
   export type usetimeUncheckedCreateWithoutReactionsInput = {
@@ -11294,6 +13332,8 @@ export namespace Prisma {
     refreshTokens?: refestokenUncheckedCreateNestedManyWithoutUserInput
     messages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     conversationMembers?: ConversationMemberUncheckedCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogUncheckedCreateNestedManyWithoutCallerInput
+    callsReceived?: CallLogUncheckedCreateNestedManyWithoutReceiverInput
   }
 
   export type usetimeCreateOrConnectWithoutReactionsInput = {
@@ -11351,6 +13391,8 @@ export namespace Prisma {
     refreshTokens?: refestokenUpdateManyWithoutUserNestedInput
     messages?: MessageUpdateManyWithoutSenderNestedInput
     conversationMembers?: ConversationMemberUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallLogUpdateManyWithoutReceiverNestedInput
   }
 
   export type usetimeUncheckedUpdateWithoutReactionsInput = {
@@ -11365,6 +13407,218 @@ export namespace Prisma {
     refreshTokens?: refestokenUncheckedUpdateManyWithoutUserNestedInput
     messages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     conversationMembers?: ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUncheckedUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallLogUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type ConversationCreateWithoutCallLogsInput = {
+    name?: string | null
+    isGroup?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: ConversationMemberCreateNestedManyWithoutConversationInput
+    messages?: MessageCreateNestedManyWithoutConversationInput
+  }
+
+  export type ConversationUncheckedCreateWithoutCallLogsInput = {
+    id?: number
+    name?: string | null
+    isGroup?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: ConversationMemberUncheckedCreateNestedManyWithoutConversationInput
+    messages?: MessageUncheckedCreateNestedManyWithoutConversationInput
+  }
+
+  export type ConversationCreateOrConnectWithoutCallLogsInput = {
+    where: ConversationWhereUniqueInput
+    create: XOR<ConversationCreateWithoutCallLogsInput, ConversationUncheckedCreateWithoutCallLogsInput>
+  }
+
+  export type usetimeCreateWithoutCallsInitiatedInput = {
+    email: string
+    usePassword: string
+    name?: string | null
+    avatar?: string | null
+    isVerified?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    refreshTokens?: refestokenCreateNestedManyWithoutUserInput
+    messages?: MessageCreateNestedManyWithoutSenderInput
+    conversationMembers?: ConversationMemberCreateNestedManyWithoutUserInput
+    reactions?: ReactionCreateNestedManyWithoutUserInput
+    callsReceived?: CallLogCreateNestedManyWithoutReceiverInput
+  }
+
+  export type usetimeUncheckedCreateWithoutCallsInitiatedInput = {
+    id?: number
+    email: string
+    usePassword: string
+    name?: string | null
+    avatar?: string | null
+    isVerified?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    refreshTokens?: refestokenUncheckedCreateNestedManyWithoutUserInput
+    messages?: MessageUncheckedCreateNestedManyWithoutSenderInput
+    conversationMembers?: ConversationMemberUncheckedCreateNestedManyWithoutUserInput
+    reactions?: ReactionUncheckedCreateNestedManyWithoutUserInput
+    callsReceived?: CallLogUncheckedCreateNestedManyWithoutReceiverInput
+  }
+
+  export type usetimeCreateOrConnectWithoutCallsInitiatedInput = {
+    where: usetimeWhereUniqueInput
+    create: XOR<usetimeCreateWithoutCallsInitiatedInput, usetimeUncheckedCreateWithoutCallsInitiatedInput>
+  }
+
+  export type usetimeCreateWithoutCallsReceivedInput = {
+    email: string
+    usePassword: string
+    name?: string | null
+    avatar?: string | null
+    isVerified?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    refreshTokens?: refestokenCreateNestedManyWithoutUserInput
+    messages?: MessageCreateNestedManyWithoutSenderInput
+    conversationMembers?: ConversationMemberCreateNestedManyWithoutUserInput
+    reactions?: ReactionCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogCreateNestedManyWithoutCallerInput
+  }
+
+  export type usetimeUncheckedCreateWithoutCallsReceivedInput = {
+    id?: number
+    email: string
+    usePassword: string
+    name?: string | null
+    avatar?: string | null
+    isVerified?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    refreshTokens?: refestokenUncheckedCreateNestedManyWithoutUserInput
+    messages?: MessageUncheckedCreateNestedManyWithoutSenderInput
+    conversationMembers?: ConversationMemberUncheckedCreateNestedManyWithoutUserInput
+    reactions?: ReactionUncheckedCreateNestedManyWithoutUserInput
+    callsInitiated?: CallLogUncheckedCreateNestedManyWithoutCallerInput
+  }
+
+  export type usetimeCreateOrConnectWithoutCallsReceivedInput = {
+    where: usetimeWhereUniqueInput
+    create: XOR<usetimeCreateWithoutCallsReceivedInput, usetimeUncheckedCreateWithoutCallsReceivedInput>
+  }
+
+  export type ConversationUpsertWithoutCallLogsInput = {
+    update: XOR<ConversationUpdateWithoutCallLogsInput, ConversationUncheckedUpdateWithoutCallLogsInput>
+    create: XOR<ConversationCreateWithoutCallLogsInput, ConversationUncheckedCreateWithoutCallLogsInput>
+    where?: ConversationWhereInput
+  }
+
+  export type ConversationUpdateToOneWithWhereWithoutCallLogsInput = {
+    where?: ConversationWhereInput
+    data: XOR<ConversationUpdateWithoutCallLogsInput, ConversationUncheckedUpdateWithoutCallLogsInput>
+  }
+
+  export type ConversationUpdateWithoutCallLogsInput = {
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    isGroup?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: ConversationMemberUpdateManyWithoutConversationNestedInput
+    messages?: MessageUpdateManyWithoutConversationNestedInput
+  }
+
+  export type ConversationUncheckedUpdateWithoutCallLogsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    isGroup?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: ConversationMemberUncheckedUpdateManyWithoutConversationNestedInput
+    messages?: MessageUncheckedUpdateManyWithoutConversationNestedInput
+  }
+
+  export type usetimeUpsertWithoutCallsInitiatedInput = {
+    update: XOR<usetimeUpdateWithoutCallsInitiatedInput, usetimeUncheckedUpdateWithoutCallsInitiatedInput>
+    create: XOR<usetimeCreateWithoutCallsInitiatedInput, usetimeUncheckedCreateWithoutCallsInitiatedInput>
+    where?: usetimeWhereInput
+  }
+
+  export type usetimeUpdateToOneWithWhereWithoutCallsInitiatedInput = {
+    where?: usetimeWhereInput
+    data: XOR<usetimeUpdateWithoutCallsInitiatedInput, usetimeUncheckedUpdateWithoutCallsInitiatedInput>
+  }
+
+  export type usetimeUpdateWithoutCallsInitiatedInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    usePassword?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    isVerified?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    refreshTokens?: refestokenUpdateManyWithoutUserNestedInput
+    messages?: MessageUpdateManyWithoutSenderNestedInput
+    conversationMembers?: ConversationMemberUpdateManyWithoutUserNestedInput
+    reactions?: ReactionUpdateManyWithoutUserNestedInput
+    callsReceived?: CallLogUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type usetimeUncheckedUpdateWithoutCallsInitiatedInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    email?: StringFieldUpdateOperationsInput | string
+    usePassword?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    isVerified?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    refreshTokens?: refestokenUncheckedUpdateManyWithoutUserNestedInput
+    messages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
+    conversationMembers?: ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
+    reactions?: ReactionUncheckedUpdateManyWithoutUserNestedInput
+    callsReceived?: CallLogUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type usetimeUpsertWithoutCallsReceivedInput = {
+    update: XOR<usetimeUpdateWithoutCallsReceivedInput, usetimeUncheckedUpdateWithoutCallsReceivedInput>
+    create: XOR<usetimeCreateWithoutCallsReceivedInput, usetimeUncheckedCreateWithoutCallsReceivedInput>
+    where?: usetimeWhereInput
+  }
+
+  export type usetimeUpdateToOneWithWhereWithoutCallsReceivedInput = {
+    where?: usetimeWhereInput
+    data: XOR<usetimeUpdateWithoutCallsReceivedInput, usetimeUncheckedUpdateWithoutCallsReceivedInput>
+  }
+
+  export type usetimeUpdateWithoutCallsReceivedInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    usePassword?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    isVerified?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    refreshTokens?: refestokenUpdateManyWithoutUserNestedInput
+    messages?: MessageUpdateManyWithoutSenderNestedInput
+    conversationMembers?: ConversationMemberUpdateManyWithoutUserNestedInput
+    reactions?: ReactionUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUpdateManyWithoutCallerNestedInput
+  }
+
+  export type usetimeUncheckedUpdateWithoutCallsReceivedInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    email?: StringFieldUpdateOperationsInput | string
+    usePassword?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    isVerified?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    refreshTokens?: refestokenUncheckedUpdateManyWithoutUserNestedInput
+    messages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
+    conversationMembers?: ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
+    reactions?: ReactionUncheckedUpdateManyWithoutUserNestedInput
+    callsInitiated?: CallLogUncheckedUpdateManyWithoutCallerNestedInput
   }
 
   export type refestokenCreateManyUserInput = {
@@ -11392,6 +13646,30 @@ export namespace Prisma {
     id?: number
     messageId: number
     emoji: string
+    createdAt?: Date | string
+  }
+
+  export type CallLogCreateManyCallerInput = {
+    id?: number
+    conversationId: number
+    receiverId?: number | null
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
+    createdAt?: Date | string
+  }
+
+  export type CallLogCreateManyReceiverInput = {
+    id?: number
+    conversationId: number
+    callerId: number
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
     createdAt?: Date | string
   }
 
@@ -11477,6 +13755,76 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type CallLogUpdateWithoutCallerInput = {
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    conversation?: ConversationUpdateOneRequiredWithoutCallLogsNestedInput
+    receiver?: usetimeUpdateOneWithoutCallsReceivedNestedInput
+  }
+
+  export type CallLogUncheckedUpdateWithoutCallerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    conversationId?: IntFieldUpdateOperationsInput | number
+    receiverId?: NullableIntFieldUpdateOperationsInput | number | null
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CallLogUncheckedUpdateManyWithoutCallerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    conversationId?: IntFieldUpdateOperationsInput | number
+    receiverId?: NullableIntFieldUpdateOperationsInput | number | null
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CallLogUpdateWithoutReceiverInput = {
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    conversation?: ConversationUpdateOneRequiredWithoutCallLogsNestedInput
+    caller?: usetimeUpdateOneRequiredWithoutCallsInitiatedNestedInput
+  }
+
+  export type CallLogUncheckedUpdateWithoutReceiverInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    conversationId?: IntFieldUpdateOperationsInput | number
+    callerId?: IntFieldUpdateOperationsInput | number
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CallLogUncheckedUpdateManyWithoutReceiverInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    conversationId?: IntFieldUpdateOperationsInput | number
+    callerId?: IntFieldUpdateOperationsInput | number
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ConversationMemberCreateManyConversationInput = {
     id?: number
     userId: number
@@ -11488,6 +13836,18 @@ export namespace Prisma {
     content: string
     isPinned?: boolean
     senderId: number
+    createdAt?: Date | string
+  }
+
+  export type CallLogCreateManyConversationInput = {
+    id?: number
+    callerId: number
+    receiverId?: number | null
+    callType?: string
+    status?: string
+    startedAt?: Date | string | null
+    endedAt?: Date | string | null
+    duration?: number
     createdAt?: Date | string
   }
 
@@ -11530,6 +13890,41 @@ export namespace Prisma {
     content?: StringFieldUpdateOperationsInput | string
     isPinned?: BoolFieldUpdateOperationsInput | boolean
     senderId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CallLogUpdateWithoutConversationInput = {
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    caller?: usetimeUpdateOneRequiredWithoutCallsInitiatedNestedInput
+    receiver?: usetimeUpdateOneWithoutCallsReceivedNestedInput
+  }
+
+  export type CallLogUncheckedUpdateWithoutConversationInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    callerId?: IntFieldUpdateOperationsInput | number
+    receiverId?: NullableIntFieldUpdateOperationsInput | number | null
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CallLogUncheckedUpdateManyWithoutConversationInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    callerId?: IntFieldUpdateOperationsInput | number
+    receiverId?: NullableIntFieldUpdateOperationsInput | number | null
+    callType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    duration?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

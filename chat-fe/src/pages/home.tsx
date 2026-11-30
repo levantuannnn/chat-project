@@ -100,6 +100,7 @@ export default function Home() {
                     <ChatMessageList
                         messages={activeConversation.messages}
                         pinnedMessages={activeConversation.pinnedMessages ?? []}
+                        callLogs={activeConversation.callLogs ?? []}
                         activeConversationName={activeConversation.name}
                         isGroup={activeConversation.isGroup}
                         typingUser={typingUser}

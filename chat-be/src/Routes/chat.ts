@@ -10,7 +10,8 @@ import {
     getMessages,
     addMessage,
     setMessagePinned,
-    p2pcall
+    p2pcall,
+    getCallHistory
 } from "../controllers/chat.controller.js";
 
 const router = express.Router();
@@ -26,7 +27,8 @@ router.get("/conversations/:id/messages", myInfo, getMessages)
 router.post("/conversations/:id/messages", myInfo, addMessage)
 //ghim tin nhan
 router.patch("/conversations/:conversationId/messages/:messageId/pin", myInfo, setMessagePinned);
-//p2p call
+//p2p call & call history
 router.post("/p2p-call", myInfo, p2pcall);
+router.get("/conversations/:id/calls", myInfo, getCallHistory);
 export default router;
 

@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { io, type Socket } from "socket.io-client";
-import type { ChatUserOption, ConversationItem, MessageItem, ReactionItem } from "../types/chat.types.js";
+import type { CallLogItem, ChatUserOption, ConversationItem, MessageItem, ReactionItem } from "../types/chat.types.js";
 import { chatReducer, initialChatState } from "./chatReducer.js";
 
 interface ApiMessage {
@@ -26,6 +26,7 @@ function toMessageItem(message: ApiMessage, currentUserId: number): MessageItem 
             hour: "2-digit",
             minute: "2-digit"
         }),
+        createdAt: message.createdAt,
         isPinned: message.isPinned ?? false,
         reactions: message.reactions || []
     };
@@ -188,6 +189,7 @@ export default function useChat() {
                 text: message.content,
                 isMe,
                 time: new Date(message.createdAt || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                createdAt: message.createdAt || new Date().toISOString(),
                 reactions: []
             };
 
@@ -227,6 +229,11 @@ export default function useChat() {
                     reactions: data.reactions
                 }
             });
+        });
+
+        // Lắng nghe nhật ký cuộc gọi mới (CallLog)
+        socket.on("call_logged", (log: CallLogItem) => {
+            dispatch({ type: "ADD_CALL_LOG", payload: log });
         });
 
         return () => {
@@ -300,6 +307,35 @@ export default function useChat() {
             fetchPinnedMessages();
         }
     }, [state.activeConversationId, state.currentUserId]);
+
+    useEffect(() => {
+        async function fetchCallLogs() {
+            try {
+                const response = await fetch(
+                    `/chat/conversations/${state.activeConversationId}/calls`,
+                    { credentials: "same-origin" }
+                );
+                const result = await response.json();
+                if (!response.ok || !result.success || !Array.isArray(result.data)) {
+                    return;
+                }
+
+                dispatch({
+                    type: "SET_CALL_LOGS",
+                    payload: {
+                        conversationId: state.activeConversationId,
+                        callLogs: result.data as CallLogItem[]
+                    }
+                });
+            } catch (error) {
+                console.error("Lỗi khi tải lịch sử cuộc gọi:", error);
+            }
+        }
+
+        if (state.activeConversationId > 0) {
+            fetchCallLogs();
+        }
+    }, [state.activeConversationId]);
 
     // 5. Chọn phòng chat khác
     function handleSelectConversation(id: number) {
@@ -420,8 +456,8 @@ export default function useChat() {
                 name: state.isNewGroup
                     ? trimmedName
                     : selectedUser?.name ||
-                      selectedUser?.email ||
-                      "Cuộc trò chuyện",
+                    selectedUser?.email ||
+                    "Cuộc trò chuyện",
                 isGroup: state.isNewGroup,
                 lastMessage: "",
                 messages: [],

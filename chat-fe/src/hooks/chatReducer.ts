@@ -1,4 +1,4 @@
-import type { ChatUserOption, ConversationItem, MessageItem, ReactionItem } from "../types/chat.types.js";
+import type { CallLogItem, ChatUserOption, ConversationItem, MessageItem, ReactionItem } from "../types/chat.types.js";
 
 export interface ChatState {
     currentUserId: number;
@@ -76,6 +76,17 @@ export type ChatAction =
               conversationId: number;
               messages: MessageItem[];
           };
+      }
+    | {
+          type: "SET_CALL_LOGS";
+          payload: {
+              conversationId: number;
+              callLogs: CallLogItem[];
+          };
+      }
+    | {
+          type: "ADD_CALL_LOG";
+          payload: CallLogItem;
       }
     | {
           type: "SET_PINNED_MESSAGES";
@@ -288,6 +299,32 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
                         };
                     }
                     return conv;
+                })
+            };
+        }
+
+        case "SET_CALL_LOGS": {
+            const { conversationId, callLogs } = action.payload;
+            return {
+                ...state,
+                conversations: state.conversations.map(conv =>
+                    conv.id === conversationId ? { ...conv, callLogs } : conv
+                )
+            };
+        }
+
+        case "ADD_CALL_LOG": {
+            const log = action.payload;
+            return {
+                ...state,
+                conversations: state.conversations.map(conv => {
+                    if (conv.id !== log.conversationId) return conv;
+                    const existing = conv.callLogs ?? [];
+                    const filtered = existing.filter(item => item.id !== log.id);
+                    return {
+                        ...conv,
+                        callLogs: [...filtered, log]
+                    };
                 })
             };
         }

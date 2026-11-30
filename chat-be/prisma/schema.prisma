@@ -22,6 +22,8 @@ model usetime {
   messages            Message[]
   conversationMembers ConversationMember[]
   reactions           Reaction[]
+  callsInitiated      CallLog[]            @relation("CallCaller")
+  callsReceived       CallLog[]            @relation("CallReceiver")
 }
 
 model refestoken {
@@ -55,6 +57,7 @@ model Conversation {
 
   members   ConversationMember[]
   messages  Message[]
+  callLogs  CallLog[]
 }
 
 model ConversationMember {
@@ -100,4 +103,25 @@ model Reaction {
   @@unique([messageId, userId])
   @@index([messageId])
   @@index([userId])
+}
+
+model CallLog {
+  id             Int          @id @default(autoincrement())
+  conversationId Int
+  callerId       Int
+  receiverId     Int?
+  callType       String       @default("video") @db.VarChar(20)
+  status         String       @default("ringing") @db.VarChar(20)
+  startedAt      DateTime?    @db.DateTime(3)
+  endedAt        DateTime?    @db.DateTime(3)
+  duration       Int          @default(0)
+  createdAt      DateTime     @default(now()) @db.DateTime(3)
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  caller         usetime      @relation("CallCaller", fields: [callerId], references: [id], onDelete: Cascade)
+  receiver       usetime?     @relation("CallReceiver", fields: [receiverId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, createdAt])
+  @@index([callerId])
+  @@index([receiverId])
 }
