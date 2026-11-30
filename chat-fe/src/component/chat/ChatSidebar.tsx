@@ -11,6 +11,16 @@ interface ChatSidebarProps {
     onCloseMobileSidebar: () => void;
 }
 
+function normalizeSearchText(text: string) {
+    return text
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .trim();
+}
+
 export default function ChatSidebar({
     conversations,
     activeConversationId,
@@ -21,10 +31,14 @@ export default function ChatSidebar({
     isMobileSidebarOpen,
     onCloseMobileSidebar
 }: ChatSidebarProps) {
-    const filteredConversations = conversations.filter(c =>
-        c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        c.lastMessage.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const normalizedQuery = normalizeSearchText(searchTerm);
+    const filteredConversations = normalizedQuery
+        ? conversations.filter(c =>
+              normalizeSearchText(c.name).includes(normalizedQuery) ||
+              normalizeSearchText(c.lastMessage).includes(normalizedQuery) ||
+              c.messages.some(m => normalizeSearchText(m.text).includes(normalizedQuery))
+          )
+        : conversations;
 
     return (
         <>
@@ -43,11 +57,21 @@ export default function ChatSidebar({
                             value={searchTerm}
                             onChange={(e) => onSearchChange(e.target.value)}
                             placeholder="Tìm kiếm cuộc trò chuyện..."
-                            className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 text-xs outline-none focus:ring-2 focus:ring-indigo-500/20 text-gray-800 placeholder:text-gray-400"
+                            className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-slate-100 text-xs outline-none focus:ring-2 focus:ring-indigo-500/20 text-gray-800 placeholder:text-gray-400"
                         />
                         <svg className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
+                        {searchTerm && (
+                            <button
+                                type="button"
+                                onClick={() => onSearchChange("")}
+                                title="Xóa tìm kiếm"
+                                className="absolute right-2 top-1.5 text-gray-400 hover:text-gray-600 text-xs cursor-pointer"
+                            >
+                                ✕
+                            </button>
+                        )}
                     </div>
                     <button
                         type="button"
@@ -67,37 +91,43 @@ export default function ChatSidebar({
                         Phòng chat ({filteredConversations.length})
                     </div>
 
-                    {filteredConversations.map((conv) => {
-                        const isActive = conv.id === activeConversationId;
-                        return (
-                            <button
-                                key={conv.id}
-                                type="button"
-                                onClick={() => onSelectConversation(conv.id)}
-                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer ${
-                                    isActive
-                                        ? "bg-indigo-50/90 text-indigo-950 font-medium shadow-xs"
-                                        : "hover:bg-slate-50 text-slate-700 font-normal"
-                                }`}
-                            >
-                                <div
-                                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-xs ${
-                                        conv.isGroup
-                                            ? "bg-gradient-to-tr from-indigo-500 to-purple-600 text-white"
-                                            : "bg-slate-200 text-slate-700"
+                    {filteredConversations.length === 0 ? (
+                        <div className="px-3 py-8 text-center text-xs text-slate-400">
+                            Không tìm thấy cuộc trò chuyện nào phù hợp với "{searchTerm}".
+                        </div>
+                    ) : (
+                        filteredConversations.map((conv) => {
+                            const isActive = conv.id === activeConversationId;
+                            return (
+                                <button
+                                    key={conv.id}
+                                    type="button"
+                                    onClick={() => onSelectConversation(conv.id)}
+                                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer ${
+                                        isActive
+                                            ? "bg-indigo-50/90 text-indigo-950 font-medium shadow-xs"
+                                            : "hover:bg-slate-50 text-slate-700 font-normal"
                                     }`}
                                 >
-                                    {conv.isGroup ? "#" : conv.name[0]?.toUpperCase()}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex justify-between items-center">
-                                        <p className="text-xs font-semibold truncate text-gray-900">{conv.name}</p>
+                                    <div
+                                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-xs ${
+                                            conv.isGroup
+                                                ? "bg-gradient-to-tr from-indigo-500 to-purple-600 text-white"
+                                                : "bg-slate-200 text-slate-700"
+                                        }`}
+                                    >
+                                        {conv.isGroup ? "#" : conv.name[0]?.toUpperCase()}
                                     </div>
-                                    <p className="text-[11px] text-gray-500 truncate mt-0.5">{conv.lastMessage}</p>
-                                </div>
-                            </button>
-                        );
-                    })}
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex justify-between items-center">
+                                            <p className="text-xs font-semibold truncate text-gray-900">{conv.name}</p>
+                                        </div>
+                                        <p className="text-[11px] text-gray-500 truncate mt-0.5">{conv.lastMessage}</p>
+                                    </div>
+                                </button>
+                            );
+                        })
+                    )}
                 </div>
             </aside>
 

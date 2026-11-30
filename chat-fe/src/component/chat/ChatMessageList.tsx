@@ -55,6 +55,23 @@ export default function ChatMessageList({
     const [pinningMessageId, setPinningMessageId] = useState<number | null>(null);
     const [pinError, setPinError] = useState<string | null>(null);
     const [showCallHistory, setShowCallHistory] = useState(false);
+    const [showMessageSearch, setShowMessageSearch] = useState(false);
+    const [messageSearchTerm, setMessageSearchTerm] = useState("");
+
+    const normalizedMsgQuery = messageSearchTerm.trim().toLowerCase();
+    const matchedMessages = normalizedMsgQuery
+        ? messages.filter(m =>
+              m.text.toLowerCase().includes(normalizedMsgQuery) ||
+              m.sender.toLowerCase().includes(normalizedMsgQuery)
+          )
+        : [];
+
+    function scrollToMessage(messageId: number) {
+        const el = document.getElementById(`message-${messageId}`);
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    }
 
     function formatCallDuration(seconds: number) {
         const mins = Math.floor(seconds / 60).toString().padStart(2, "0");
@@ -135,6 +152,20 @@ export default function ChatMessageList({
                     )}
                     <button
                         type="button"
+                        onClick={() => setShowMessageSearch(prev => !prev)}
+                        className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
+                            showMessageSearch
+                                ? "bg-indigo-100 text-indigo-700"
+                                : "text-slate-500 hover:bg-slate-100 hover:text-indigo-600"
+                        }`}
+                        title="Tìm kiếm tin nhắn trong cuộc trò chuyện"
+                    >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
                         onClick={() => setShowCallHistory(prev => !prev)}
                         className={`rounded-lg px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${
                             showCallHistory
@@ -178,6 +209,57 @@ export default function ChatMessageList({
                             </button>
                         </div>
                     ))}
+                </div>
+            )}
+
+            {showMessageSearch && (
+                <div className="px-4 sm:px-6 py-2.5 bg-white border-b border-slate-200 space-y-2">
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="text"
+                            value={messageSearchTerm}
+                            onChange={(e) => setMessageSearchTerm(e.target.value)}
+                            placeholder="Tìm kiếm tin nhắn trong cuộc trò chuyện này..."
+                            autoFocus
+                            className="flex-1 px-3 py-1.5 rounded-xl bg-slate-100 text-xs text-gray-800 placeholder:text-gray-400 outline-none focus:ring-2 focus:ring-indigo-500/20"
+                        />
+                        {messageSearchTerm && (
+                            <span className="text-[11px] font-medium text-slate-500 shrink-0">
+                                {matchedMessages.length} kết quả
+                            </span>
+                        )}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setMessageSearchTerm("");
+                                setShowMessageSearch(false);
+                            }}
+                            className="text-xs text-slate-400 hover:text-slate-600 px-1.5 py-1 cursor-pointer"
+                        >
+                            Đóng
+                        </button>
+                    </div>
+                    {normalizedMsgQuery && (
+                        <div className="max-h-32 overflow-y-auto space-y-1">
+                            {matchedMessages.length === 0 ? (
+                                <p className="text-xs text-slate-400">Không có tin nhắn nào khớp.</p>
+                            ) : (
+                                matchedMessages.map(m => (
+                                    <button
+                                        key={`search-${m.id}`}
+                                        type="button"
+                                        onClick={() => scrollToMessage(m.id)}
+                                        className="w-full text-left flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs bg-slate-50 hover:bg-indigo-50 text-slate-700 transition-colors cursor-pointer"
+                                    >
+                                        <span className="truncate">
+                                            <strong className="text-indigo-700">{m.sender}:</strong> {m.text}
+                                        </span>
+                                        <span className="text-[10px] text-slate-400 shrink-0 ml-2">{m.time}</span>
+                                    </button>
+                                ))
+                            )}
+                        </div>
+                    )}
                 </div>
             )}
 
