@@ -1,16 +1,18 @@
 import useChat from "../hooks/useChat";
+import useP2PCall from "../hooks/useP2PCall";
 import ChatNavbar from "../Component/chat/ChatNavbar";
 import ChatSidebar from "../Component/chat/ChatSidebar";
 import ChatMessageList from "../Component/chat/ChatMessageList";
 import ChatInput from "../Component/chat/ChatInput";
 import CreateChatModal from "../Component/chat/CreateChatModal";
 import AddMembersModal from "../Component/chat/AddMembersModal";
+import P2PCallModal from "../component/chat/P2PCallModal";
 
 export default function Home() {
     const {
         state,
         activeConversation,
-        refs: { messagesEndRef },
+        refs: { messagesEndRef, socketRef },
         actions
     } = useChat();
     const {
@@ -48,6 +50,25 @@ export default function Home() {
         handleInsertEmoji,
         handleLogout
     } = actions;
+
+    const p2pCall = useP2PCall({
+        socketRef,
+        currentUserId,
+        userEmail,
+        isConnected
+    });
+
+    function handleStartCall(type: "audio" | "video") {
+        const targetUserId = activeConversation.memberIds?.find(
+            memberId => memberId !== currentUserId
+        );
+        p2pCall.startCall({
+            targetUserId,
+            peerDisplayName: activeConversation.name,
+            convId: activeConversation.id,
+            type
+        });
+    }
 
     return (
         <div className="h-screen w-full bg-slate-50 flex flex-col overflow-hidden font-sans text-left">
@@ -87,6 +108,7 @@ export default function Home() {
                         onReactMessage={handleReactMessage}
                         onTogglePinMessage={handleTogglePinMessage}
                         onOpenAddMembers={() => setShowAddMembersModal(true)}
+                        onStartCall={handleStartCall}
                     />
 
                     <ChatInput
@@ -119,6 +141,26 @@ export default function Home() {
                 existingMemberIds={activeConversation.memberIds ?? []}
                 onClose={() => setShowAddMembersModal(false)}
                 onSubmit={handleAddMembers}
+            />
+
+            {/* 4. Modal gọi điện P2P (Audio/Video WebRTC) */}
+            <P2PCallModal
+                callStatus={p2pCall.callStatus}
+                callType={p2pCall.callType}
+                peerName={p2pCall.peerName}
+                isMicMuted={p2pCall.isMicMuted}
+                isCameraOff={p2pCall.isCameraOff}
+                callError={p2pCall.callError}
+                callDuration={p2pCall.callDuration}
+                localVideoRef={p2pCall.localVideoRef}
+                remoteVideoRef={p2pCall.remoteVideoRef}
+                remoteAudioRef={p2pCall.remoteAudioRef}
+                onAccept={p2pCall.acceptCall}
+                onReject={p2pCall.rejectCall}
+                onEnd={p2pCall.endCall}
+                onToggleMic={p2pCall.toggleMic}
+                onToggleCamera={p2pCall.toggleCamera}
+                onDismissError={p2pCall.dismissError}
             />
         </div>
     );

@@ -459,8 +459,8 @@ export default function useChat() {
         }
     }
 
-    async function handleTogglePinMessage(messageId: number, isPinned: boolean) {
-        if (!activeConversation.id) return;
+    async function handleTogglePinMessage(messageId: number, isPinned: boolean): Promise<string | null> {
+        if (!activeConversation.id) return "Vui lòng chọn một phòng chat trước.";
 
         try {
             const response = await fetch(
@@ -484,8 +484,10 @@ export default function useChat() {
                     message: toMessageItem(result.data as ApiMessage, state.currentUserId)
                 }
             });
+            return null;
         } catch (error) {
             console.error("Không thể cập nhật trạng thái ghim tin nhắn:", error);
+            return error instanceof Error ? error.message : "Lỗi không xác định.";
         }
     }
 
@@ -595,7 +597,7 @@ export default function useChat() {
     return {
         state,
         activeConversation,
-        refs: { messagesEndRef },
+        refs: { messagesEndRef, socketRef },
         actions
     };
 }

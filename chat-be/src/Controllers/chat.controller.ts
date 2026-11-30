@@ -11,6 +11,12 @@ import {
     setMessagePinned as setMessagePinnedModel
 } from "../model/model.chat.js";
 import { getAvailableUsers as getAvailableUsersModel } from "../model/model.user.js";
+import { getIO, isUserOnline } from "./socket.controller.js";
+
+const DEFAULT_ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+];
 
 export async function getConversations(req: Request, res: Response, next: NextFunction) {
     try {
@@ -230,6 +236,60 @@ export async function createConversation(req: Request, res: Response, next: Next
             typeof name === "string" ? name.trim() || undefined : undefined
         );
         return res.status(201).json({ success: true, data: conversation });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function p2pcall(req: Request, res: Response, next: NextFunction) {
+    try {
+        const callerId = getAuthenticatedUserId(req);
+        if (!callerId) {
+            return res.status(401).json({ success: false, message: "Không xác định được người dùng" });
+        }
+
+        const { targetUserId, conversationId, callType, offer, callerName } = req.body as {
+            targetUserId?: unknown;
+            conversationId?: unknown;
+            callType?: unknown;
+            offer?: unknown;
+            callerName?: unknown;
+        };
+
+        const parsedTargetId = Number(targetUserId);
+        if (!isPositiveUserId(parsedTargetId) || parsedTargetId === callerId) {
+            return res.status(400).json({ success: false, message: "targetUserId không hợp lệ" });
+        }
+
+        const online = isUserOnline(parsedTargetId);
+        if (!online) {
+            return res.status(409).json({
+                success: false,
+                online: false,
+                message: "Người dùng hiện không trực tuyến"
+            });
+        }
+
+        const io = getIO();
+        if (io && offer) {
+            io.to(`user_${parsedTargetId}`).emit("incoming_call", {
+                conversationId: conversationId ? Number(conversationId) : undefined,
+                callerId,
+                callerName: typeof callerName === "string" ? callerName : "Người dùng",
+                targetUserId: parsedTargetId,
+                callType: callType === "audio" ? "audio" : "video",
+                offer
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            online: true,
+            data: {
+                targetUserId: parsedTargetId,
+                iceServers: DEFAULT_ICE_SERVERS
+            }
+        });
     } catch (error) {
         next(error);
     }
