@@ -60,9 +60,9 @@ export default function ChatNavbar({
             <div className="flex items-center gap-3">
                 <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/80 text-xs font-medium text-slate-700">
                     <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[10px]">
-                        {userEmail[0]?.toUpperCase() ?? "U"}
+                        {userEmail ? userEmail[0]?.toUpperCase() : "?"}
                     </div>
-                    <span className="max-w-[140px] truncate">{userEmail}</span>
+                    <span className="max-w-[140px] truncate">{userEmail || "Đang tải..."}</span>
                 </div>
 
                 <button

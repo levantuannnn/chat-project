@@ -113,7 +113,7 @@ export type ChatAction =
 
 export const initialChatState: ChatState = {
     currentUserId: 0,
-    userEmail: "user@example.com",
+    userEmail: "",
     isVerified: false,
     isConnected: false,
     typingUser: null,

@@ -4,6 +4,7 @@ import jwt, { type Algorithm, type JwtPayload } from "jsonwebtoken";
 import {
     addUser,
     searchUser,
+    findUserById,
     getRefreshToken,
     replaceRefreshToken
 } from "../model/model.user.js";
@@ -25,11 +26,29 @@ declare global {
         }
     }
 }
-export function checkAuth(req: Request, res: Response) {
+export async function checkAuth(req: Request, res: Response) {
+    const tokenUser = req.user;
+    if (!tokenUser || typeof tokenUser === "string" || typeof tokenUser.userId !== "number") {
+        return res.status(401).json({ success: false, message: "Không xác định được người dùng" });
+    }
+
+    const dbUser = await findUserById(tokenUser.userId);
+    if (!dbUser) {
+        return res.status(401).json({ success: false, message: "Tài khoản không tồn tại" });
+    }
+
     return res.status(200).json({
         success: true,
         message: "Xác thực token thành công",
-        user: req.user
+        user: {
+            id: dbUser.id,
+            userId: dbUser.id,
+            email: dbUser.email,
+            name: dbUser.name,
+            avatar: dbUser.avatar,
+            isVerified: dbUser.isVerified,
+            role: tokenUser.role
+        }
     });
 }
 function getJwtConfig(): { secret: string; algorithm: Algorithm } {
